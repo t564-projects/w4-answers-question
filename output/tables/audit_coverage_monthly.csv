@@ -1,0 +1,281 @@
+month,metric,days_in_window,valid_days,coverage_pct
+2025-04,sleep_score,26,24,92.3
+2025-05,sleep_score,31,30,96.8
+2025-06,sleep_score,30,30,100.0
+2025-07,sleep_score,31,31,100.0
+2025-08,sleep_score,31,30,96.8
+2025-09,sleep_score,30,30,100.0
+2025-10,sleep_score,31,31,100.0
+2025-11,sleep_score,30,30,100.0
+2025-12,sleep_score,31,30,96.8
+2026-01,sleep_score,31,29,93.5
+2026-02,sleep_score,28,28,100.0
+2026-03,sleep_score,31,30,96.8
+2026-04,sleep_score,30,28,93.3
+2026-05,sleep_score,31,30,96.8
+2026-06,sleep_score,30,29,96.7
+2026-07,sleep_score,31,29,93.5
+2026-08,sleep_score,31,31,100.0
+2026-09,sleep_score,30,30,100.0
+2026-10,sleep_score,31,29,93.5
+2026-11,sleep_score,12,11,91.7
+2025-04,sleep_hours,26,22,84.6
+2025-05,sleep_hours,31,29,93.5
+2025-06,sleep_hours,30,28,93.3
+2025-07,sleep_hours,31,29,93.5
+2025-08,sleep_hours,31,30,96.8
+2025-09,sleep_hours,30,29,96.7
+2025-10,sleep_hours,31,27,87.1
+2025-11,sleep_hours,30,29,96.7
+2025-12,sleep_hours,31,27,87.1
+2026-01,sleep_hours,31,28,90.3
+2026-02,sleep_hours,28,27,96.4
+2026-03,sleep_hours,31,28,90.3
+2026-04,sleep_hours,30,28,93.3
+2026-05,sleep_hours,31,28,90.3
+2026-06,sleep_hours,30,25,83.3
+2026-07,sleep_hours,31,27,87.1
+2026-08,sleep_hours,31,31,100.0
+2026-09,sleep_hours,30,28,93.3
+2026-10,sleep_hours,31,29,93.5
+2026-11,sleep_hours,12,10,83.3
+2025-04,sleep_stress,26,24,92.3
+2025-05,sleep_stress,31,30,96.8
+2025-06,sleep_stress,30,30,100.0
+2025-07,sleep_stress,31,31,100.0
+2025-08,sleep_stress,31,30,96.8
+2025-09,sleep_stress,30,30,100.0
+2025-10,sleep_stress,31,31,100.0
+2025-11,sleep_stress,30,30,100.0
+2025-12,sleep_stress,31,30,96.8
+2026-01,sleep_stress,31,29,93.5
+2026-02,sleep_stress,28,28,100.0
+2026-03,sleep_stress,31,30,96.8
+2026-04,sleep_stress,30,28,93.3
+2026-05,sleep_stress,31,30,96.8
+2026-06,sleep_stress,30,29,96.7
+2026-07,sleep_stress,31,29,93.5
+2026-08,sleep_stress,31,31,100.0
+2026-09,sleep_stress,30,30,100.0
+2026-10,sleep_stress,31,29,93.5
+2026-11,sleep_stress,12,11,91.7
+2025-04,stress_avg,26,26,100.0
+2025-05,stress_avg,31,31,100.0
+2025-06,stress_avg,30,30,100.0
+2025-07,stress_avg,31,31,100.0
+2025-08,stress_avg,31,31,100.0
+2025-09,stress_avg,30,30,100.0
+2025-10,stress_avg,31,31,100.0
+2025-11,stress_avg,30,30,100.0
+2025-12,stress_avg,31,31,100.0
+2026-01,stress_avg,31,31,100.0
+2026-02,stress_avg,28,28,100.0
+2026-03,stress_avg,31,31,100.0
+2026-04,stress_avg,30,30,100.0
+2026-05,stress_avg,31,31,100.0
+2026-06,stress_avg,30,30,100.0
+2026-07,stress_avg,31,31,100.0
+2026-08,stress_avg,31,31,100.0
+2026-09,stress_avg,30,30,100.0
+2026-10,stress_avg,31,31,100.0
+2026-11,stress_avg,12,12,100.0
+2025-04,rhr,26,26,100.0
+2025-05,rhr,31,31,100.0
+2025-06,rhr,30,30,100.0
+2025-07,rhr,31,31,100.0
+2025-08,rhr,31,31,100.0
+2025-09,rhr,30,30,100.0
+2025-10,rhr,31,31,100.0
+2025-11,rhr,30,30,100.0
+2025-12,rhr,31,31,100.0
+2026-01,rhr,31,31,100.0
+2026-02,rhr,28,28,100.0
+2026-03,rhr,31,31,100.0
+2026-04,rhr,30,30,100.0
+2026-05,rhr,31,31,100.0
+2026-06,rhr,30,30,100.0
+2026-07,rhr,31,31,100.0
+2026-08,rhr,31,31,100.0
+2026-09,rhr,30,30,100.0
+2026-10,rhr,31,31,100.0
+2026-11,rhr,12,12,100.0
+2025-04,hrv (all),26,0,0.0
+2025-05,hrv (all),31,0,0.0
+2025-06,hrv (all),30,0,0.0
+2025-07,hrv (all),31,0,0.0
+2025-08,hrv (all),31,0,0.0
+2025-09,hrv (all),30,13,43.3
+2025-10,hrv (all),31,31,100.0
+2025-11,hrv (all),30,30,100.0
+2025-12,hrv (all),31,30,96.8
+2026-01,hrv (all),31,29,93.5
+2026-02,hrv (all),28,28,100.0
+2026-03,hrv (all),31,30,96.8
+2026-04,hrv (all),30,28,93.3
+2026-05,hrv (all),31,29,93.5
+2026-06,hrv (all),30,28,93.3
+2026-07,hrv (all),31,29,93.5
+2026-08,hrv (all),31,31,100.0
+2026-09,hrv (all),30,30,100.0
+2026-10,hrv (all),31,29,93.5
+2026-11,hrv (all),12,11,91.7
+2025-04,bb_high,26,26,100.0
+2025-05,bb_high,31,31,100.0
+2025-06,bb_high,30,30,100.0
+2025-07,bb_high,31,31,100.0
+2025-08,bb_high,31,31,100.0
+2025-09,bb_high,30,30,100.0
+2025-10,bb_high,31,31,100.0
+2025-11,bb_high,30,30,100.0
+2025-12,bb_high,31,31,100.0
+2026-01,bb_high,31,31,100.0
+2026-02,bb_high,28,28,100.0
+2026-03,bb_high,31,31,100.0
+2026-04,bb_high,30,30,100.0
+2026-05,bb_high,31,31,100.0
+2026-06,bb_high,30,30,100.0
+2026-07,bb_high,31,31,100.0
+2026-08,bb_high,31,31,100.0
+2026-09,bb_high,30,30,100.0
+2026-10,bb_high,31,31,100.0
+2026-11,bb_high,12,12,100.0
+2025-04,bb_wake,26,24,92.3
+2025-05,bb_wake,31,30,96.8
+2025-06,bb_wake,30,30,100.0
+2025-07,bb_wake,31,31,100.0
+2025-08,bb_wake,31,30,96.8
+2025-09,bb_wake,30,30,100.0
+2025-10,bb_wake,31,31,100.0
+2025-11,bb_wake,30,30,100.0
+2025-12,bb_wake,31,30,96.8
+2026-01,bb_wake,31,29,93.5
+2026-02,bb_wake,28,28,100.0
+2026-03,bb_wake,31,30,96.8
+2026-04,bb_wake,30,28,93.3
+2026-05,bb_wake,31,29,93.5
+2026-06,bb_wake,30,28,93.3
+2026-07,bb_wake,31,29,93.5
+2026-08,bb_wake,31,31,100.0
+2026-09,bb_wake,30,30,100.0
+2026-10,bb_wake,31,29,93.5
+2026-11,bb_wake,12,11,91.7
+2025-04,acute_load,26,25,96.2
+2025-05,acute_load,31,31,100.0
+2025-06,acute_load,30,30,100.0
+2025-07,acute_load,31,31,100.0
+2025-08,acute_load,31,31,100.0
+2025-09,acute_load,30,30,100.0
+2025-10,acute_load,31,31,100.0
+2025-11,acute_load,30,30,100.0
+2025-12,acute_load,31,31,100.0
+2026-01,acute_load,31,31,100.0
+2026-02,acute_load,28,28,100.0
+2026-03,acute_load,31,31,100.0
+2026-04,acute_load,30,30,100.0
+2026-05,acute_load,31,31,100.0
+2026-06,acute_load,30,30,100.0
+2026-07,acute_load,31,31,100.0
+2026-08,acute_load,31,31,100.0
+2026-09,acute_load,30,30,100.0
+2026-10,acute_load,31,31,100.0
+2026-11,acute_load,12,12,100.0
+2025-04,vo2max_reading,26,3,11.5
+2025-05,vo2max_reading,31,5,16.1
+2025-06,vo2max_reading,30,6,20.0
+2025-07,vo2max_reading,31,9,29.0
+2025-08,vo2max_reading,31,9,29.0
+2025-09,vo2max_reading,30,9,30.0
+2025-10,vo2max_reading,31,6,19.4
+2025-11,vo2max_reading,30,2,6.7
+2025-12,vo2max_reading,31,3,9.7
+2026-01,vo2max_reading,31,0,0.0
+2026-02,vo2max_reading,28,1,3.6
+2026-03,vo2max_reading,31,1,3.2
+2026-04,vo2max_reading,30,4,13.3
+2026-05,vo2max_reading,31,5,16.1
+2026-06,vo2max_reading,30,4,13.3
+2026-07,vo2max_reading,31,4,12.9
+2026-08,vo2max_reading,31,6,19.4
+2026-09,vo2max_reading,30,6,20.0
+2026-10,vo2max_reading,31,4,12.9
+2026-11,vo2max_reading,12,3,25.0
+2025-04,steps,26,26,100.0
+2025-05,steps,31,31,100.0
+2025-06,steps,30,30,100.0
+2025-07,steps,31,31,100.0
+2025-08,steps,31,31,100.0
+2025-09,steps,30,30,100.0
+2025-10,steps,31,31,100.0
+2025-11,steps,30,30,100.0
+2025-12,steps,31,31,100.0
+2026-01,steps,31,31,100.0
+2026-02,steps,28,28,100.0
+2026-03,steps,31,31,100.0
+2026-04,steps,30,30,100.0
+2026-05,steps,31,31,100.0
+2026-06,steps,30,30,100.0
+2026-07,steps,31,31,100.0
+2026-08,steps,31,31,100.0
+2026-09,steps,30,30,100.0
+2026-10,steps,31,31,100.0
+2026-11,steps,12,12,100.0
+2025-04,hrv (non-onboarding),26,0,0.0
+2025-05,hrv (non-onboarding),31,0,0.0
+2025-06,hrv (non-onboarding),30,0,0.0
+2025-07,hrv (non-onboarding),31,0,0.0
+2025-08,hrv (non-onboarding),31,0,0.0
+2025-09,hrv (non-onboarding),30,0,0.0
+2025-10,hrv (non-onboarding),31,26,83.9
+2025-11,hrv (non-onboarding),30,30,100.0
+2025-12,hrv (non-onboarding),31,30,96.8
+2026-01,hrv (non-onboarding),31,29,93.5
+2026-02,hrv (non-onboarding),28,28,100.0
+2026-03,hrv (non-onboarding),31,30,96.8
+2026-04,hrv (non-onboarding),30,28,93.3
+2026-05,hrv (non-onboarding),31,29,93.5
+2026-06,hrv (non-onboarding),30,28,93.3
+2026-07,hrv (non-onboarding),31,29,93.5
+2026-08,hrv (non-onboarding),31,31,100.0
+2026-09,hrv (non-onboarding),30,30,100.0
+2026-10,hrv (non-onboarding),31,29,93.5
+2026-11,hrv (non-onboarding),12,11,91.7
+2025-04,days with >=1 session,26,15,57.7
+2025-05,days with >=1 session,31,21,67.7
+2025-06,days with >=1 session,30,17,56.7
+2025-07,days with >=1 session,31,23,74.2
+2025-08,days with >=1 session,31,20,64.5
+2025-09,days with >=1 session,30,22,73.3
+2025-10,days with >=1 session,31,24,77.4
+2025-11,days with >=1 session,30,26,86.7
+2025-12,days with >=1 session,31,23,74.2
+2026-01,days with >=1 session,31,19,61.3
+2026-02,days with >=1 session,28,20,71.4
+2026-03,days with >=1 session,31,17,54.8
+2026-04,days with >=1 session,30,27,90.0
+2026-05,days with >=1 session,31,20,64.5
+2026-06,days with >=1 session,30,20,66.7
+2026-07,days with >=1 session,31,26,83.9
+2026-08,days with >=1 session,31,27,87.1
+2026-09,days with >=1 session,30,22,73.3
+2026-10,days with >=1 session,31,27,87.1
+2026-11,days with >=1 session,12,10,83.3
+2025-04,days with RPE,26,10,38.5
+2025-05,days with RPE,31,14,45.2
+2025-06,days with RPE,30,13,43.3
+2025-07,days with RPE,31,18,58.1
+2025-08,days with RPE,31,15,48.4
+2025-09,days with RPE,30,10,33.3
+2025-10,days with RPE,31,19,61.3
+2025-11,days with RPE,30,21,70.0
+2025-12,days with RPE,31,15,48.4
+2026-01,days with RPE,31,11,35.5
+2026-02,days with RPE,28,10,35.7
+2026-03,days with RPE,31,11,35.5
+2026-04,days with RPE,30,25,83.3
+2026-05,days with RPE,31,12,38.7
+2026-06,days with RPE,30,15,50.0
+2026-07,days with RPE,31,24,77.4
+2026-08,days with RPE,31,26,83.9
+2026-09,days with RPE,30,22,73.3
+2026-10,days with RPE,31,20,64.5
+2026-11,days with RPE,12,10,83.3

@@ -1,0 +1,35 @@
+column,table,unit,description,source_field,aggregation
+sessions,daily/weekly,count,Activities started that local day (all activity types; 0 if none),"Fitness summarizedActivities: startTimeLocal (epoch ms, local wall clock)",daily count; weekly sum
+sessions_ge10min,daily/weekly,count,"Sessions lasting >= 10 min (57% of cycling sessions are shorter, which inflates raw counts)",derived from duration,sum
+sleep_hours_all,daily/weekly,hours,"sleep_hours, but for ~31 fragmentary nights without stage split uses sleep window minus awake time (robustness variant)",derived,mean
+train_hours,daily/weekly,hours,Total duration of activities,summarizedActivities.duration (ms) / 3.6e6,sum
+train_load,daily/weekly,Garmin load units,Sum of per-activity EPOC-based training load (1 session has none -> 0),summarizedActivities.activityTrainingLoad,sum
+avg_rpe,daily/weekly,1-10,Mean perceived exertion of sessions that have it (~2/3 of sessions); NaN otherwise,workoutRpe / 10 (stored 10..100),mean over sessions
+avg_feel,daily,0-100 (steps of 25),Mean post-workout 'feel' (50 = neutral),workoutFeel,mean over sessions
+acute_load,daily/weekly,Garmin load units,"Garmin 7-day acute load, last snapshot of the day",MetricsAcuteTrainingLoad.dailyTrainingLoadAcute,last value; weekly = last day
+chronic_load,daily/weekly,Garmin load units,"Garmin 28-day chronic load, last snapshot of the day",MetricsAcuteTrainingLoad.dailyTrainingLoadChronic,last value
+acwr_status,daily,category,Garmin acute:chronic status (LOW/OPTIMAL/HIGH/VERY_HIGH/NONE),MetricsAcuteTrainingLoad.acwrStatus,last snapshot
+vo2max,daily/weekly,ml/kg/min,"Current Garmin VO2max estimate (integer, carried forward between updates)",MetricsMaxMetData.vo2MaxValue,forward-filled; weekly = last
+vo2max_reading,daily,ml/kg/min,VO2max only on days Garmin wrote a reading,MetricsMaxMetData.vo2MaxValue,-
+sleep_hours,daily/weekly,hours,Asleep time = deep+light+REM (excludes awake). NaN if stage data missing,sleepData deep/light/remSleepSeconds / 3600,mean; keyed by WAKE-UP date
+sleep_score,daily/weekly,0-100,Garmin overall sleep score,sleepData.sleepScores.overallScore,mean
+sleep_stress,daily/weekly,0-100,Average stress during sleep,sleepData.avgSleepStress,mean
+sleep_resp,daily,breaths/min,Average sleep respiration,sleepData.averageRespiration,-
+deep_h / light_h / rem_h / awake_h,daily,hours,Sleep stage durations,sleepData *SleepSeconds / 3600,-
+sleep_window_h,daily,hours,Sleep end minus start timestamp (consistency check only),sleepData sleepEnd/StartTimestampGMT,-
+stress_avg,daily/weekly,0-100,"Average all-day stress level (Garmin; HRV-derived physiological proxy, not psychological stress)",UDSFile.allDayStress.aggregatorList[type=TOTAL].averageStressLevel,mean
+rhr,daily/weekly,bpm,Resting heart rate,UDSFile.restingHeartRate,mean
+hrv,daily/weekly,ms,Overnight HRV (all statuses incl. ONBOARDING),healthStatusData.metrics[type=HRV].value,mean; keyed by wake-up date
+hrv_status,daily,category,ONBOARDING / UNKNOWN / BELOW / IN_RANGE / ABOVE,healthStatusData.metrics[type=HRV].status,-
+hrv_baseline_reliable,daily,bool,False for ONBOARDING/UNKNOWN/missing HRV,derived,-
+hrv_reliable (weekly only),weekly,ms,Weekly mean of HRV excluding ONBOARDING/UNKNOWN days,derived,mean
+hs_overnight_hr,daily,bpm,Overnight HR from health-status file (cross-check of rhr only),healthStatusData.metrics[type=HR].value,-
+bb_high / bb_low,daily/weekly,0-100,Highest / lowest Body Battery of the day,UDSFile.bodyBattery.bodyBatteryStatList HIGHEST/LOWEST,mean
+bb_wake,daily/weekly,0-100,Body Battery at wake-up (SLEEPEND),bodyBatteryStatList SLEEPEND,mean
+bb_charged / bb_drained,daily,points,Body Battery charged / drained,UDSFile.bodyBattery.chargedValue/drainedValue,-
+steps,daily/weekly,steps,Total steps (weekly = mean per day),UDSFile.totalSteps,mean
+intensity_mod_min / vig_min / total_min,daily/weekly,minutes,"Moderate, vigorous; total = moderate + 2 x vigorous (Garmin convention)",UDSFile.moderate/vigorousIntensityMinutes,sum
+week_start,weekly,date,Monday of the ISO week,derived,-
+n_days / complete_week,weekly,count/bool,Days of data in the week; complete = 7 (first and last weeks are partial),derived,-
+n_sleep_nights / n_hrv_days,weekly,count,Valid sleep-score / HRV days in the week; weekly means need >= 4,derived,-
+activity_group,activities_clean,category,cycling(+indoor) / strength / running(+treadmill) / swimming / hiit / yoga_pilates / other,derived from activityType,-

@@ -1,0 +1,9 @@
+source,files,records,records_with_key,unique_keys,duplicate_records,keys_in_multiple_files,first_key,last_key,note
+sleepData (calendarDate),6,587,570,570,0,0,2025-04-06,2026-11-12,17 records are empty stubs (no calendarDate)
+UDSFile (calendarDate),6,587,587,587,0,0,2025-04-05,2026-11-12,
+summarizedActivities (activityId),3,890,890,890,0,0,18753473338,25054028580,
+healthStatusData (calendarDate),5,408,408,408,0,0,2025-09-18,2026-11-12,
+MaxMet (calendarDate),6,94,94,90,4,1,2025-04-06,2026-11-11,one row per update
+"AcuteTrainingLoad (calendarDate, epoch ms)",6,1529,1529,586,943,5,2025-04-06,2026-11-12,intraday snapshots; last one per day kept
+TrainingReadinessDTO (calendarDate),6,2039,2039,587,1452,5,2025-04-05,2026-11-12,intraday snapshots; not used in the analysis
+TrainingHistory (calendarDate),6,1529,1529,586,943,5,2025-04-06,2026-11-12,not used in the analysis

@@ -1,0 +1,22 @@
+check,result,verdict
+Activity duration unit = ms (sum of HR-zone ms / duration),"median 1.000, IQR 0.997-1.000",OK (ms)
+Activity duration range (hours),"min 0.03, median 0.39, max 4.48",plausible
+workoutRpe values,"[10, 20, 30, 40, 50, 60, 70, 80, 90, 100] -> stored x10 (1-10 scale after /10)",OK after /10
+workoutFeel values,"[0, 25, 50, 75]","5-level scale, 50 = neutral"
+Garmin acute load vs own 7-day sum of activityTrainingLoad,Spearman 0.94; median ratio garmin/own 1.00,consistent
+Sleep stages incl. awake vs window length (h),"median diff 0.00, 95% within +/-0.43",OK (seconds -> h)
+Stress 0-100,"min 19, max 56; negative/sentinel values: 0",OK
+Body Battery 0-100,"min 5, max 100",OK
+RHR (bpm),49-63,plausible
+HRV (ms),"28-101, median 57",plausible
+UDS resting HR vs overnight HR (health-status),Spearman 0.61 (n=406); mean diff -5.4 bpm,consistent
+Stress vs HRV / RHR (daily; plausibility of HRV-derived stress),"Spearman stress~HRV -0.37, stress~RHR 0.32",stress is a physiological proxy; its derivation cannot be checked from the archive
+Intensity minutes (daily),"moderate max 159, vigorous max 148",plausible
+Activities with no load / no RPE / no HR,1 / 296 (67% have RPE) / 2,RPE/feel are missing-not-at-random risk
+Activities > 4 h or load > 250,1 / 2,"long rides, kept"
+Days with sessions but zero load,0,OK (the one load-less indoor ride shares its day with other sessions)
+Nights with a score but no stage split (no REM),"31; median window 3.5 h, median score 35","fragmentary/short nights, NOT random: dropping them biases sleep hours up -> use sleep_hours_all as robustness"
+Nights < 4 h asleep (with stages),17; median score 45,kept; real short sleeps or partial wear
+Cycling sessions shorter than 10 min,57% of 444; median 9 min (since Apr-2026 about 9-15 min),session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided
+HRV days flagged ONBOARDING / UNKNOWN / BELOW / IN_RANGE / ABOVE,IN_RANGE 367; ONBOARDING 18; BELOW 15; ABOVE 6; UNKNOWN 2,see HRV note
+SpO2 and skin-temperature values present,"0 of 408 daily records have a value (keys exist, values absent)","empty, as you said"
