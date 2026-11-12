@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Garmin year – simple view</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#23303a;--ink2:#56636d;--mute:#8a959d;--line:#e4e2da;--train:#2f6fb0;--well:#2a8a7e;--good:#2a8a7e;--bad:#c07a1f;--accent:#2f6fb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .big{font-size:1.25rem;font-weight:650;line-height:1.25;margin:0 0 6px}
+.card p{margin:0;color:var(--ink2);font-size:.95rem}
+.card .tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 14px;font:inherit;font-size:.92rem;color:var(--ink2);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button:focus-visible,summary:focus-visible,input:focus-visible,.chip:focus-within{outline:3px solid #9cc3ee;outline-offset:1px}
+label.tog{display:flex;gap:8px;align-items:center;font-size:.95rem;color:var(--ink2);cursor:pointer;min-height:40px}
+label.tog input{width:18px;height:18px}
+#legendNote{font-size:.88rem;color:var(--ink2);margin:0 0 8px;min-height:1.3em}
+.panels{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;position:relative}
+.panel{padding-top:10px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:2px}
+.phead .name{font-weight:650}
+.phead .name small{font-weight:400;color:var(--mute);margin-left:6px}
+.phead .chg{font-size:.92rem;color:var(--ink2)}
+svg{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#23303a;color:#fff;border-radius:8px;padding:8px 10px;font-size:.85rem;line-height:1.4;max-width:240px;display:none;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+details{margin-top:14px}
+details.card{padding:0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--ink2);list-style:none;border-radius:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--mute)}
+details[open]>summary::before{content:"－ "}
+.inner{padding:0 16px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.92rem;background:var(--card);cursor:pointer;min-height:38px}
+.chip input{margin:0}
+.chip.t{border-left:4px solid var(--train)}.chip.w{border-left:4px solid var(--well)}
+.how{font-size:.95rem;color:var(--ink2);margin:14px 0 0}
+.foot ul{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:.92rem}
+.foot li{margin:5px 0}
+.links{margin-top:14px;font-size:.9rem;color:var(--mute)}
+.links a{color:var(--accent)}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.seg button{padding:8px 11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>My Garmin year at a glance</h1>
+<p class="sub" id="span"></p>
+
+<div class="cards" id="cards"></div>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Time range" id="range">
+    <button data-r="6" aria-pressed="false">Last 6 months</button>
+    <button data-r="12" aria-pressed="false">Last year</button>
+    <button data-r="0" aria-pressed="true">Everything</button>
+  </div>
+  <label class="tog"><input type="checkbox" id="showStr"> Mark stretches where wellness moved together</label>
+</div>
+<p id="legendNote"></p>
+
+<div class="panels" id="panels" aria-label="Weekly charts"></div>
+
+<p class="how"><b>How to read this.</b> Each chart is one measure, one point per week. The faint line is the raw week; the bold line smooths it over 4 weeks so the overall direction is easier to see. The dashed line is your average over the whole period. Hover or tap the chart to see exact values.</p>
+
+<details class="card">
+  <summary>Show other measures</summary>
+  <div class="inner"><div class="chips" id="chips"></div></div>
+</details>
+
+<details class="card foot">
+  <summary>Data notes (read before drawing conclusions)</summary>
+  <div class="inner"><!--__NOTES__--></div>
+</details>
+<p class="links">This is the simple view. <a href="dashboard.html">Open the detailed version</a> (monthly heatmap and relationship statistics).</p>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+const D = /*__DATA__*/;
+const $ = s => document.querySelector(s);
+const W = D.weeks.length;
+const state = {range:0, sel:[...D.defaults], showStr:false, hover:null};
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a={}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+const fmtDate = i => new Date(D.weeks[i] + "T00:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const f = (v, d) => v == null ? "–" : v.toFixed(d).replace("-", "−");
+
+function smooth(vals){ // trailing 4-week mean, need >=2 valid
+  return vals.map((_, i) => { const w = vals.slice(Math.max(0, i-3), i+1).filter(v => v != null); return w.length >= 2 ? w.reduce((a,b)=>a+b,0)/w.length : null; });
+}
+D.series.forEach(s => { s.sm = smooth(s.values); const v = s.values.filter(x => x != null); s.avg = v.reduce((a,b)=>a+b,0)/v.length; });
+const byKey = Object.fromEntries(D.series.map(s => [s.key, s]));
+
+function range(){ const r = state.range; return r ? [Math.max(0, W - Math.round(r*52/12)), W-1] : [0, W-1]; }
+
+function niceTicks(lo, hi, n){
+  const span = hi - lo, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const step = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  const out = []; for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(8)); return out;
+}
+
+function render(){
+  const host = $("#panels"); host.querySelectorAll(".panel").forEach(n => n.remove());
+  const [a, b] = range(), n = b - a + 1;
+  const keys = D.series.filter(s => state.sel.includes(s.key)).map(s => s.key);
+  keys.forEach((k, pi) => {
+    const s = byKey[k], last = pi === keys.length - 1;
+    const panel = document.createElement("div"); panel.className = "panel";
+    const head = document.createElement("div"); head.className = "phead";
+    const nm = document.createElement("span"); nm.className = "name"; nm.textContent = s.label;
+    const sm = document.createElement("small"); sm.textContent = s.unit; nm.appendChild(sm);
+    const ch = document.createElement("span"); ch.className = "chg"; ch.textContent = s.change;
+    head.append(nm, ch); panel.appendChild(head);
+    const width = Math.max(280, host.clientWidth - 24), H = 120 + (last ? 22 : 0), L = 40, R = 8, T = 6, B = last ? 26 : 6;
+    const svg = el("svg", {viewBox:`0 0 ${width} ${H}`, role:"img", "aria-label":`${s.label}, weekly, ${s.change}`, height:H});
+    const vals = s.values.slice(a, b+1), sms = s.sm.slice(a, b+1);
+    const all = vals.concat(sms).filter(v => v != null);
+    let lo = Math.min(...all, s.avg), hi = Math.max(...all, s.avg);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+    const x = i => L + (n === 1 ? 0 : (i - a) / (n - 1)) * (width - L - R);
+    const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    // month gridlines
+    let lastPx = -999;
+    for (let i = a; i <= b; i++) {
+      const d = new Date(D.weeks[i] + "T00:00:00"), prev = i > a ? new Date(D.weeks[i-1] + "T00:00:00") : null;
+      if (i === a || d.getMonth() !== prev.getMonth()) {
+        const px = x(i);
+        if (px - lastPx >= 58 && px < width - 24) {
+          lastPx = px;
+          svg.appendChild(el("line", {x1:px, x2:px, y1:T, y2:H-B, stroke:"#eee9df", "stroke-width":1}));
+          if (last) svg.appendChild(el("text", {x:px, y:H-6, "font-size":11, fill:"#8a959d", "text-anchor":"middle"}, MONTHS[d.getMonth()] + (d.getMonth() === 0 || i === a ? " '" + String(d.getFullYear()).slice(2) : "")));
+        }
+      }
+    }
+    niceTicks(lo, hi, 3).forEach(t => {
+      svg.appendChild(el("line", {x1:L, x2:width-R, y1:y(t), y2:y(t), stroke:"#eee9df"}));
+      svg.appendChild(el("text", {x:L-6, y:y(t)+4, "font-size":11, fill:"#8a959d", "text-anchor":"end"}, f(t, s.dec > 0 ? (hi-lo < 5 ? 1 : 0) : 0)));
+    });
+    // stretches
+    if (state.showStr) D.stretches.forEach((st, si) => {
+      const s0 = Math.max(st.start_i, a), e0 = Math.min(st.end_i, b); if (s0 > e0) return;
+      const imp = st.dir === "improving", col = imp ? "#2a8a7e" : "#c07a1f";
+      svg.appendChild(el("rect", {x:x(s0)-2, y:T, width:Math.max(4, x(e0)-x(s0)+4), height:H-T-B, fill:col, opacity:.13}));
+      if (pi === 0) svg.appendChild(el("text", {x:x(s0), y:T+11, "font-size":11, fill:col, "font-weight":700}, imp ? "▲" : "▼"));
+    });
+    // no-data band
+    let firstValid = vals.findIndex(v => v != null);
+    if (firstValid === -1) firstValid = n;
+    if (firstValid > 0) {
+      const w = x(a + firstValid) - L;
+      svg.appendChild(el("rect", {x:L, y:T, width:Math.max(0, w), height:H-T-B, fill:"#eeece6"}));
+      if (w > 70) svg.appendChild(el("text", {x:L + w/2, y:(T+H-B)/2 + 4, "font-size":12, fill:"#8a959d", "text-anchor":"middle"}, "No data yet"));
+    }
+    // average line
+    svg.appendChild(el("line", {x1:L, x2:width-R, y1:y(s.avg), y2:y(s.avg), stroke:"#8a959d", "stroke-dasharray":"4 4", "stroke-width":1}));
+    const col = s.group === "training" ? "var(--train)" : "var(--well)";
+    const path = arr => { let d = "", pen = false; arr.forEach((v, j) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(a + j).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); return d; };
+    svg.appendChild(el("path", {d:path(vals), fill:"none", stroke:col, "stroke-width":1.2, opacity:.4, "stroke-linejoin":"round"}));
+    svg.appendChild(el("path", {d:path(sms), fill:"none", stroke:col, "stroke-width":3, "stroke-linecap":"round", "stroke-linejoin":"round"}));
+    const cross = el("line", {y1:T, y2:H-B, stroke:"#23303a", "stroke-width":1, visibility:"hidden", class:"cross"}); svg.appendChild(cross);
+    const dot = el("circle", {r:4.5, fill:col, stroke:"#fff", "stroke-width":2, visibility:"hidden", class:"dot"}); svg.appendChild(dot);
+    svg._m = {x, y, a, b, L, R, width, key:k};
+    panel.appendChild(svg); host.appendChild(panel);
+  });
+  $("#legendNote").textContent = state.showStr ? "Shaded stretches: ▲ most wellness measures were improving at once; ▼ most were worsening. Descriptive only – it does not mean training caused them." : "";
+  $("#span").textContent = D.span;
+}
+
+function hover(clientX, svgs){
+  const host = $("#panels"), first = svgs[0]; if (!first) return;
+  const m = first._m, rect = first.getBoundingClientRect(), scale = m.width / rect.width;
+  const px = (clientX - rect.left) * scale;
+  let i = Math.round(m.a + (px - m.L) / (m.width - m.L - m.R) * (m.b - m.a));
+  i = Math.max(m.a, Math.min(m.b, i));
+  const rows = [];
+  svgs.forEach(sv => {
+    const mm = sv._m, s = byKey[mm.key], xx = mm.x(i);
+    const c = sv.querySelector(".cross"), d = sv.querySelector(".dot");
+    c.setAttribute("x1", xx); c.setAttribute("x2", xx); c.setAttribute("visibility", "visible");
+    const v = s.values[i];
+    if (v != null) { d.setAttribute("cx", xx); d.setAttribute("cy", mm.y(v)); d.setAttribute("visibility", "visible"); } else d.setAttribute("visibility", "hidden");
+    rows.push([s.label, v == null ? "no data" : f(v, s.dec) + " " + s.short]);
+  });
+  const tip = $("#tip"); tip.replaceChildren();
+  const b = document.createElement("b"); b.textContent = "Week of " + fmtDate(i); tip.appendChild(b);
+  rows.forEach(([a, v]) => { const r = document.createElement("div"); r.className = "r"; const s1 = document.createElement("span"), s2 = document.createElement("span"); s1.textContent = a; s2.textContent = v; r.append(s1, s2); tip.appendChild(r); });
+  tip.style.display = "block";
+  const hr = host.getBoundingClientRect(); let left = clientX - hr.left + 14; if (left + 240 > hr.width) left = clientX - hr.left - 250; if (left < 0) left = 4;
+  tip.style.position = "absolute"; host.appendChild(tip); tip.style.left = left + "px"; tip.style.top = (first.getBoundingClientRect().top - hr.top + 8) + "px";
+}
+function clearHover(){ $("#tip").style.display = "none"; document.querySelectorAll(".cross,.dot").forEach(e => e.setAttribute("visibility", "hidden")); }
+const host = $("#panels");
+host.addEventListener("pointermove", e => hover(e.clientX, [...host.querySelectorAll("svg")]));
+host.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") clearHover(); });
+document.addEventListener("pointerdown", e => { if (!host.contains(e.target)) clearHover(); });
+host.addEventListener("pointerdown", e => hover(e.clientX, [...host.querySelectorAll("svg")]));
+
+// controls
+document.querySelectorAll("#range button").forEach(btn => btn.addEventListener("click", () => {
+  state.range = +btn.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === btn)); render();
+}));
+$("#showStr").addEventListener("change", e => { state.showStr = e.target.checked; render(); });
+const chips = $("#chips");
+D.series.forEach(s => {
+  const l = document.createElement("label"); l.className = "chip " + (s.group === "training" ? "t" : "w");
+  const i = document.createElement("input"); i.type = "checkbox"; i.checked = state.sel.includes(s.key);
+  i.addEventListener("change", () => { state.sel = D.series.filter(x => (x.key === s.key ? i.checked : state.sel.includes(x.key))).map(x => x.key); if (!state.sel.length) { state.sel = [s.key]; i.checked = true; } render(); });
+  l.append(i, document.createTextNode(s.label)); chips.appendChild(l);
+});
+// cards, notes
+const cards = $("#cards");
+D.cards.forEach(c => { const d = document.createElement("div"); d.className = "card"; const t = document.createElement("div"); t.className = "tag"; t.textContent = c.tag; const h = document.createElement("p"); h.className = "big"; h.textContent = c.head; const p = document.createElement("p"); p.textContent = c.body; d.append(t, h, p); cards.appendChild(d); });
+let lastW = 0; new ResizeObserver(() => { const w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }).observe(host);
+render();
+window.__v2 = {state, render};
+</script>
+</body>
+</html>

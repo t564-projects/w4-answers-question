@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Garmin year – simple view</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#23303a;--ink2:#56636d;--mute:#8a959d;--line:#e4e2da;--train:#2f6fb0;--well:#2a8a7e;--good:#2a8a7e;--bad:#c07a1f;--accent:#2f6fb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .big{font-size:1.25rem;font-weight:650;line-height:1.25;margin:0 0 6px}
+.card p{margin:0;color:var(--ink2);font-size:.95rem}
+.card .tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 14px;font:inherit;font-size:.92rem;color:var(--ink2);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button:focus-visible,summary:focus-visible,input:focus-visible,.chip:focus-within{outline:3px solid #9cc3ee;outline-offset:1px}
+label.tog{display:flex;gap:8px;align-items:center;font-size:.95rem;color:var(--ink2);cursor:pointer;min-height:40px}
+label.tog input{width:18px;height:18px}
+#legendNote{font-size:.88rem;color:var(--ink2);margin:0 0 8px;min-height:1.3em}
+.panels{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;position:relative}
+.panel{padding-top:10px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:2px}
+.phead .name{font-weight:650}
+.phead .name small{font-weight:400;color:var(--mute);margin-left:6px}
+.phead .chg{font-size:.92rem;color:var(--ink2)}
+svg{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#23303a;color:#fff;border-radius:8px;padding:8px 10px;font-size:.85rem;line-height:1.4;max-width:240px;display:none;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+details{margin-top:14px}
+details.card{padding:0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--ink2);list-style:none;border-radius:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--mute)}
+details[open]>summary::before{content:"－ "}
+.inner{padding:0 16px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.92rem;background:var(--card);cursor:pointer;min-height:38px}
+.chip input{margin:0}
+.chip.t{border-left:4px solid var(--train)}.chip.w{border-left:4px solid var(--well)}
+.how{font-size:.95rem;color:var(--ink2);margin:14px 0 0}
+.foot ul{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:.92rem}
+.foot li{margin:5px 0}
+.links{margin-top:14px;font-size:.9rem;color:var(--mute)}
+.links a{color:var(--accent)}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.seg button{padding:8px 11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>My Garmin year at a glance</h1>
+<p class="sub" id="span"></p>
+
+<div class="cards" id="cards"></div>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Time range" id="range">
+    <button data-r="6" aria-pressed="false">Last 6 months</button>
+    <button data-r="12" aria-pressed="false">Last year</button>
+    <button data-r="0" aria-pressed="true">Everything</button>
+  </div>
+  <label class="tog"><input type="checkbox" id="showStr"> Mark stretches where wellness moved together</label>
+</div>
+<p id="legendNote"></p>
+
+<div class="panels" id="panels" aria-label="Weekly charts"></div>
+
+<p class="how"><b>How to read this.</b> Each chart is one measure, one point per week. The faint line is the raw week; the bold line smooths it over 4 weeks so the overall direction is easier to see. The dashed line is your average over the whole period. Hover or tap the chart to see exact values.</p>
+
+<details class="card">
+  <summary>Show other measures</summary>
+  <div class="inner"><div class="chips" id="chips"></div></div>
+</details>
+
+<details class="card foot">
+  <summary>Data notes (read before drawing conclusions)</summary>
+  <div class="inner"><p>This dashboard describes one person's Garmin data from 5 April 2025 to 12 November 2026. It is descriptive: it cannot show that training caused a change in wellness, or the reverse. It is not medical advice.</p><ul><li><strong>Partial months and weeks.</strong> April 2025 (26 days of data) and November 2026 (12 days) are incomplete. The weekly view plots only complete Monday–Sunday weeks (83 weeks, 7 April 2025 to 8 November 2026), so the first 2 days and last 4 days are not shown.</li><li><strong>HRV starts late.</strong> Overnight HRV exists from 18 September 2025. The first 18 days are flagged by Garmin as onboarding and are excluded, so the HRV panel starts in October 2025 and rests on 57 weeks. HRV results were sensitive to that choice.</li><li><strong>Sleep hours exclude 31 fragmentary nights.</strong> Those nights have a sleep score but no stage breakdown (median window about 3.5 hours), so they are left out of "Sleep hours" but kept in sleep score and sleep stress. A further 17 empty sleep records were dropped.</li><li><strong>Session counts are inflated by very short rides.</strong> 57% of cycling sessions last under 10 minutes. Training hours and training load are steadier measures; "Sessions ≥10 min" is provided as a cleaner count.</li><li><strong>Device scores are estimates.</strong> Stress, Body Battery, sleep score and VO2max are computed by Garmin's own algorithms. Stress is a physiological estimate, not a measure of how stressed you feel. VO2max is a whole-number estimate that changes in steps.</li><li><strong>The wellness measures overlap.</strong> Body Battery, daily stress and sleep score move closely together (for example Body Battery high against daily stress: correlation −0.87), so agreement between them is not independent evidence.</li><li><strong>Not shown.</strong> Blood oxygen and skin temperature are empty in the export. Perceived exertion and "feel" exist for only about two thirds of sessions and are not used.</li><li><strong>"Better" and "worse" are a convention.</strong> Arrows and labels such as "higher is better" are a summarising convention, not a clinical judgement.</li><li><strong>Stretches are exploratory.</strong> Shaded stretches mark 6 or more weeks in which at least 75% of the wellness measures moved the same way. About a quarter of all windows qualify by construction, and some stretches overlap at turning points.</li></ul></div>
+</details>
+<p class="links">This is the simple view. <a href="dashboard.html">Open the detailed version</a> (monthly heatmap and relationship statistics).</p>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+const D = {"weeks":["2025-04-07","2025-04-14","2025-04-21","2025-04-28","2025-05-05","2025-05-12","2025-05-19","2025-05-26","2025-06-02","2025-06-09","2025-06-16","2025-06-23","2025-06-30","2025-07-07","2025-07-14","2025-07-21","2025-07-28","2025-08-04","2025-08-11","2025-08-18","2025-08-25","2025-09-01","2025-09-08","2025-09-15","2025-09-22","2025-09-29","2025-10-06","2025-10-13","2025-10-20","2025-10-27","2025-11-03","2025-11-10","2025-11-17","2025-11-24","2025-12-01","2025-12-08","2025-12-15","2025-12-22","2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07","2026-09-14","2026-09-21","2026-09-28","2026-10-05","2026-10-12","2026-10-19","2026-10-26","2026-11-02"],"series":[{"key":"train_hours","label":"Training hours","group":"training","unit":"per week","short":"h","dec":1,"change":"first 8 weeks 6.3 → last 8 weeks 6.2","values":[2.80508,5.759015,5.260887,2.082989,5.909693,5.444681,3.343959,19.782756,1.18216,2.402559,6.095181,3.123702,5.662089,3.521419,5.434286,5.076092,3.928395,3.76179,4.093185,3.231544,4.080641,3.814219,4.590057,5.676582,5.52617,7.336948,2.53697,4.991482,3.245227,5.780979,3.905761,3.833114,6.988119,7.166733,2.535742,3.530368,6.011724,6.725823,3.017265,5.841417,4.283716,1.903647,4.408364,5.598798,5.964033,4.018084,4.01888,4.091639,1.670506,3.144788,1.365218,2.434048,2.690617,4.231133,4.618749,4.47099,4.001639,1.823853,3.693404,2.894031,3.10011,2.779291,4.360411,6.913251,7.61394,7.920803,5.960312,9.016643,7.925249,5.93301,8.805459,7.004302,6.644758,6.281316,7.17197,7.125117,7.983025,4.438244,7.484554,5.213047,5.364571,4.388634,7.327241]},{"key":"train_load","label":"Training load","group":"training","unit":"Garmin units per week","short":"","dec":0,"change":"first 8 weeks 369 → last 8 weeks 379","values":[204.366653,250.881897,414.546051,290.836136,489.917496,470.18631,357.911667,475.461594,331.107193,350.532852,539.59584,421.038055,737.856155,206.987076,379.58519,592.099442,421.485504,477.287247,413.372162,387.865646,325.634323,399.906082,437.363434,394.017838,414.517654,702.233749,160.390808,103.979126,418.332199,488.462555,374.790894,121.723694,261.210068,301.17392,237.5495,385.812973,408.492859,469.467941,202.661438,226.067749,269.709534,79.638504,289.821487,274.28479,370.262222,166.725174,156.879776,254.318115,136.26004,158.872101,52.426682,219.575775,271.243469,335.269257,436.586197,265.698151,272.807846,230.855362,332.269333,188.093109,298.05101,108.430008,330.971344,648.776901,634.168976,385.390656,391.87851,609.696594,544.656006,343.284058,452.57814,679.350342,229.859695,425.344849,432.561874,336.613525,449.14473,231.072433,557.264877,336.524307,324.167511,300.580719,497.161957]},{"key":"sessions_ge10min","label":"Sessions of 10+ min","group":"training","unit":"per week","short":"","dec":0,"change":"first 8 weeks 6 → last 8 weeks 9","values":[5.0,5.0,6.0,3.0,8.0,7.0,5.0,9.0,2.0,4.0,8.0,5.0,8.0,5.0,7.0,9.0,5.0,5.0,5.0,4.0,7.0,4.0,6.0,7.0,7.0,14.0,5.0,8.0,5.0,8.0,4.0,8.0,12.0,16.0,6.0,6.0,7.0,10.0,5.0,6.0,8.0,3.0,9.0,9.0,8.0,6.0,5.0,8.0,3.0,7.0,2.0,4.0,3.0,9.0,8.0,8.0,6.0,3.0,5.0,5.0,5.0,4.0,6.0,12.0,12.0,9.0,10.0,14.0,9.0,7.0,12.0,10.0,8.0,10.0,7.0,12.0,12.0,6.0,11.0,6.0,8.0,7.0,12.0]},{"key":"vo2max","label":"VO2max","group":"training","unit":"ml/kg/min, estimate","short":"","dec":0,"change":"first 8 weeks 42 → last 8 weeks 44","values":[43.0,42.0,42.0,42.0,42.0,42.0,41.0,41.0,42.0,42.0,41.0,41.0,41.0,41.0,41.0,42.0,42.0,42.0,43.0,43.0,43.0,43.0,43.0,43.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,43.0,43.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,44.0,44.0,43.0,44.0,44.0,44.0,44.0,43.0,44.0,44.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,45.0,45.0,45.0,44.0,44.0,44.0,44.0,44.0,45.0,45.0,45.0,44.0,44.0]},{"key":"sleep_hours","label":"Sleep","group":"wellness","unit":"hours per night","short":"h","dec":1,"change":"first 8 weeks 7.2 → last 8 weeks 6.0","values":[7.866667,6.780556,7.619444,6.814286,7.311905,6.916667,6.180952,7.897222,7.044444,6.635714,7.159524,5.866667,7.341667,7.504762,6.333333,6.990476,7.602778,6.814286,7.383333,7.219048,6.963889,6.880952,6.62381,6.616667,6.947619,6.283333,6.833333,6.158333,6.42,6.342857,7.219048,6.914286,7.258333,7.419048,6.152778,6.264286,6.141667,7.354762,6.769444,7.083333,7.27619,5.541667,6.247619,7.67381,6.778571,7.459524,6.072222,6.514286,6.504762,6.922222,6.208333,6.413889,6.609524,7.402778,5.775,6.930556,5.769048,6.711111,6.925,6.97381,7.657143,6.95,7.033333,6.547619,6.105556,5.586111,6.397222,7.202778,6.463889,7.192857,5.654762,6.328571,6.695238,4.9,5.795238,6.55,6.035714,6.686667,5.938889,5.5,5.407143,5.985714,5.755556]},{"key":"sleep_score","label":"Sleep score","group":"wellness","unit":"0–100","short":"","dec":0,"change":"first 8 weeks 73 → last 8 weeks 68","values":[69.571429,67.428571,75.5,73.0,80.142857,75.428571,63.857143,78.0,73.714286,71.0,75.285714,62.142857,73.0,74.571429,71.0,77.142857,73.0,80.0,81.571429,79.285714,77.333333,77.857143,75.571429,73.571429,79.285714,74.857143,65.0,64.857143,61.285714,65.571429,74.571429,73.857143,75.285714,82.285714,64.285714,72.714286,52.333333,69.0,77.333333,66.0,71.285714,63.5,72.714286,84.714286,79.285714,81.0,69.285714,74.285714,74.714286,79.833333,69.428571,63.714286,73.714286,84.0,66.666667,68.714286,69.285714,69.833333,72.0,73.714286,78.571429,62.0,67.833333,75.571429,61.142857,60.428571,74.666667,77.166667,74.142857,79.428571,66.285714,73.428571,78.571429,60.285714,67.571429,67.0,71.571429,68.166667,69.666667,67.714286,66.0,68.142857,63.0]},{"key":"stress_avg","label":"Daily stress","group":"wellness","unit":"0–100, lower = calmer","short":"","dec":0,"change":"first 8 weeks 33 → last 8 weeks 34","values":[35.428571,33.571429,34.714286,36.142857,29.428571,29.142857,37.714286,25.857143,26.857143,26.0,31.857143,35.428571,32.571429,29.714286,32.428571,31.571429,33.857143,28.571429,29.0,30.428571,31.285714,33.428571,31.857143,25.0,28.142857,29.0,36.428571,38.142857,39.142857,36.428571,32.285714,30.428571,32.857143,29.428571,38.714286,36.142857,41.0,38.714286,34.285714,38.571429,37.571429,39.571429,32.285714,31.142857,30.0,29.857143,30.571429,30.571429,30.714286,31.714286,35.428571,36.0,35.0,32.714286,33.285714,34.714286,36.428571,37.714286,36.571429,36.142857,34.714286,34.0,36.142857,31.142857,33.285714,30.142857,32.571429,33.0,29.428571,27.714286,28.428571,29.0,29.714286,33.428571,34.857143,36.142857,33.428571,33.142857,35.714286,33.0,32.285714,35.571429,33.857143]},{"key":"sleep_stress","label":"Stress during sleep","group":"wellness","unit":"0–100, lower = calmer","short":"","dec":0,"change":"first 8 weeks 18 → last 8 weeks 17","values":[23.321429,16.005714,17.683333,22.55,14.474286,13.252857,23.577143,14.695,11.267143,14.537143,18.788571,20.368571,21.325715,14.67,21.141429,16.482857,21.175714,13.281429,13.76,16.677143,13.521667,17.327143,15.437143,12.495714,14.17,13.115714,21.958571,24.108571,28.188571,21.327143,17.265714,18.844286,16.738571,12.715714,18.355714,17.342857,29.283333,22.252857,12.275,23.747143,21.722857,20.666666,14.491429,16.335714,12.738571,16.19,12.714286,14.548572,12.535714,11.808333,17.794286,18.954286,15.692857,11.898333,19.118333,18.222857,18.268571,22.72,19.065714,20.207143,19.098571,20.337143,18.286667,14.444286,20.837143,14.007143,17.346667,18.533333,14.202857,12.41,11.212857,12.455714,12.655714,16.645714,18.561429,16.901429,15.665714,15.296667,19.691667,14.805714,16.398571,17.547143,18.018571]},{"key":"rhr","label":"Resting heart rate","group":"wellness","unit":"beats per minute","short":"bpm","dec":0,"change":"first 8 weeks 59 → last 8 weeks 57","values":[60.285714,59.142857,60.714286,60.142857,59.0,57.428571,57.857143,59.428571,56.857143,56.0,57.857143,60.285714,59.142857,58.285714,54.571429,56.0,56.857143,54.857143,52.857143,53.285714,53.428571,55.0,55.857143,53.428571,51.714286,50.142857,53.285714,57.428571,59.428571,59.714286,58.714286,56.285714,56.714286,56.285714,55.0,56.0,59.142857,59.571429,57.714286,58.714286,59.142857,59.857143,58.428571,57.142857,55.571429,55.571429,54.857143,56.0,54.285714,55.142857,56.0,56.857143,56.571429,56.428571,54.714286,54.714286,56.857143,56.857143,60.285714,56.714286,58.285714,60.142857,60.714286,61.571429,58.571429,56.857143,57.428571,59.571429,58.142857,55.285714,54.857143,54.0,53.285714,53.428571,57.0,58.857143,57.0,55.714286,58.285714,56.285714,54.285714,56.857143,59.428571]},{"key":"hrv_reliable","label":"HRV (from Oct 2025)","group":"wellness","unit":"ms, higher = more recovered","short":"ms","dec":0,"change":"first 8 weeks 56 → last 8 weeks 55","values":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,65.428571,53.0,51.714286,50.0,55.857143,51.571429,57.0,64.714286,61.428571,55.0,44.333333,50.571429,63.666667,49.571429,50.428571,52.833333,58.0,57.428571,63.428571,61.857143,63.714286,62.285714,64.142857,65.5,56.0,54.285714,54.857143,66.0,56.833333,59.833333,57.571429,46.166667,55.285714,56.0,51.571429,49.333333,47.666667,54.428571,48.428571,58.285714,54.166667,50.666667,58.0,60.571429,63.0,63.285714,67.428571,64.142857,52.571429,54.0,56.0,60.0,52.333333,57.428571,54.571429,51.571429,51.142857]},{"key":"bb_high","label":"Body Battery (daily high)","group":"wellness","unit":"0–100","short":"","dec":0,"change":"first 8 weeks 75 → last 8 weeks 64","values":[71.571429,66.714286,69.0,72.142857,88.857143,90.857143,64.285714,79.428571,86.714286,85.714286,77.0,54.571429,73.571429,85.428571,77.857143,78.857143,71.142857,91.285714,90.0,82.714286,85.142857,80.714286,78.142857,93.285714,90.142857,83.714286,66.428571,50.0,49.857143,53.428571,79.714286,73.142857,80.285714,94.0,59.571429,71.714286,34.571429,65.428571,72.571429,55.285714,65.714286,45.285714,73.428571,85.714286,86.571429,87.571429,80.285714,81.142857,84.285714,79.142857,64.714286,57.428571,73.714286,84.285714,80.0,69.714286,62.714286,47.0,64.0,72.0,78.285714,58.857143,51.285714,78.714286,71.142857,72.857143,68.0,70.285714,80.571429,86.428571,82.428571,82.571429,89.857143,69.428571,54.857143,63.0,71.714286,67.571429,53.857143,70.142857,66.285714,61.857143,56.142857]},{"key":"bb_wake","label":"Body Battery at wake-up","group":"wellness","unit":"0–100","short":"","dec":0,"change":"first 8 weeks 76 → last 8 weeks 64","values":[70.0,64.857143,73.5,71.714286,88.428571,86.571429,64.0,86.833333,86.428571,85.0,75.142857,53.714286,73.428571,83.0,77.428571,78.857143,70.285714,90.0,89.714286,82.428571,82.333333,80.428571,77.714286,90.285714,89.0,83.142857,65.714286,49.857143,49.714286,52.571429,79.142857,73.0,75.285714,93.857143,59.0,67.714286,33.166667,65.0,81.5,53.571429,65.571429,47.5,73.285714,85.571429,86.142857,87.142857,80.142857,80.285714,81.142857,86.5,64.142857,56.857143,73.285714,88.166667,75.666667,76.0,61.857143,53.166667,63.285714,71.571429,78.285714,53.666667,54.333333,78.714286,64.142857,72.0,74.5,74.666667,80.285714,86.142857,80.142857,81.142857,89.428571,68.285714,54.571429,62.0,70.571429,75.0,56.5,67.714286,65.142857,61.0,54.428571]}],"stretches":[{"start_i":0,"end_i":5,"dir":"improving"},{"start_i":7,"end_i":12,"dir":"worsening"},{"start_i":22,"end_i":29,"dir":"worsening"},{"start_i":27,"end_i":33,"dir":"improving"},{"start_i":31,"end_i":37,"dir":"worsening"},{"start_i":39,"end_i":46,"dir":"improving"},{"start_i":46,"end_i":58,"dir":"worsening"},{"start_i":64,"end_i":69,"dir":"improving"},{"start_i":69,"end_i":76,"dir":"worsening"}],"cards":[{"tag":"Sleep","head":"Sleep fell from 7.2 to 6.0 hours a night","body":"Average of the first 8 weeks compared with the last 8. This is the clearest long-term change in the data."},{"tag":"Training","head":"Training stayed roughly the same overall","body":"6.3 hours a week at the start, 6.2 at the end, with a busier stretch in July–August 2026 (7.1 and 7.7 h/week)."},{"tag":"Together?","head":"No reliable week-to-week link between training and wellness","body":"The strongest hint: weeks with more training hours tended to have lower daily stress. It is weak and could easily be chance given how many pairs were compared (32); 0 held up after correction."}],"span":"5 April 2025 to 12 November 2026 · 83 complete weeks shown","defaults":["train_hours","sleep_hours","stress_avg","bb_high"]};
+const $ = s => document.querySelector(s);
+const W = D.weeks.length;
+const state = {range:0, sel:[...D.defaults], showStr:false, hover:null};
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a={}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+const fmtDate = i => new Date(D.weeks[i] + "T00:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const f = (v, d) => v == null ? "–" : v.toFixed(d).replace("-", "−");
+
+function smooth(vals){ // trailing 4-week mean, need >=2 valid
+  return vals.map((_, i) => { const w = vals.slice(Math.max(0, i-3), i+1).filter(v => v != null); return w.length >= 2 ? w.reduce((a,b)=>a+b,0)/w.length : null; });
+}
+D.series.forEach(s => { s.sm = smooth(s.values); const v = s.values.filter(x => x != null); s.avg = v.reduce((a,b)=>a+b,0)/v.length; });
+const byKey = Object.fromEntries(D.series.map(s => [s.key, s]));
+
+function range(){ const r = state.range; return r ? [Math.max(0, W - Math.round(r*52/12)), W-1] : [0, W-1]; }
+
+function niceTicks(lo, hi, n){
+  const span = hi - lo, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const step = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  const out = []; for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(8)); return out;
+}
+
+function render(){
+  const host = $("#panels"); host.querySelectorAll(".panel").forEach(n => n.remove());
+  const [a, b] = range(), n = b - a + 1;
+  const keys = D.series.filter(s => state.sel.includes(s.key)).map(s => s.key);
+  keys.forEach((k, pi) => {
+    const s = byKey[k], last = pi === keys.length - 1;
+    const panel = document.createElement("div"); panel.className = "panel";
+    const head = document.createElement("div"); head.className = "phead";
+    const nm = document.createElement("span"); nm.className = "name"; nm.textContent = s.label;
+    const sm = document.createElement("small"); sm.textContent = s.unit; nm.appendChild(sm);
+    const ch = document.createElement("span"); ch.className = "chg"; ch.textContent = s.change;
+    head.append(nm, ch); panel.appendChild(head);
+    const width = Math.max(280, host.clientWidth - 24), H = 120 + (last ? 22 : 0), L = 40, R = 8, T = 6, B = last ? 26 : 6;
+    const svg = el("svg", {viewBox:`0 0 ${width} ${H}`, role:"img", "aria-label":`${s.label}, weekly, ${s.change}`, height:H});
+    const vals = s.values.slice(a, b+1), sms = s.sm.slice(a, b+1);
+    const all = vals.concat(sms).filter(v => v != null);
+    let lo = Math.min(...all, s.avg), hi = Math.max(...all, s.avg);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+    const x = i => L + (n === 1 ? 0 : (i - a) / (n - 1)) * (width - L - R);
+    const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    // month gridlines
+    let lastPx = -999;
+    for (let i = a; i <= b; i++) {
+      const d = new Date(D.weeks[i] + "T00:00:00"), prev = i > a ? new Date(D.weeks[i-1] + "T00:00:00") : null;
+      if (i === a || d.getMonth() !== prev.getMonth()) {
+        const px = x(i);
+        if (px - lastPx >= 58 && px < width - 24) {
+          lastPx = px;
+          svg.appendChild(el("line", {x1:px, x2:px, y1:T, y2:H-B, stroke:"#eee9df", "stroke-width":1}));
+          if (last) svg.appendChild(el("text", {x:px, y:H-6, "font-size":11, fill:"#8a959d", "text-anchor":"middle"}, MONTHS[d.getMonth()] + (d.getMonth() === 0 || i === a ? " '" + String(d.getFullYear()).slice(2) : "")));
+        }
+      }
+    }
+    niceTicks(lo, hi, 3).forEach(t => {
+      svg.appendChild(el("line", {x1:L, x2:width-R, y1:y(t), y2:y(t), stroke:"#eee9df"}));
+      svg.appendChild(el("text", {x:L-6, y:y(t)+4, "font-size":11, fill:"#8a959d", "text-anchor":"end"}, f(t, s.dec > 0 ? (hi-lo < 5 ? 1 : 0) : 0)));
+    });
+    // stretches
+    if (state.showStr) D.stretches.forEach((st, si) => {
+      const s0 = Math.max(st.start_i, a), e0 = Math.min(st.end_i, b); if (s0 > e0) return;
+      const imp = st.dir === "improving", col = imp ? "#2a8a7e" : "#c07a1f";
+      svg.appendChild(el("rect", {x:x(s0)-2, y:T, width:Math.max(4, x(e0)-x(s0)+4), height:H-T-B, fill:col, opacity:.13}));
+      if (pi === 0) svg.appendChild(el("text", {x:x(s0), y:T+11, "font-size":11, fill:col, "font-weight":700}, imp ? "▲" : "▼"));
+    });
+    // no-data band
+    let firstValid = vals.findIndex(v => v != null);
+    if (firstValid === -1) firstValid = n;
+    if (firstValid > 0) {
+      const w = x(a + firstValid) - L;
+      svg.appendChild(el("rect", {x:L, y:T, width:Math.max(0, w), height:H-T-B, fill:"#eeece6"}));
+      if (w > 70) svg.appendChild(el("text", {x:L + w/2, y:(T+H-B)/2 + 4, "font-size":12, fill:"#8a959d", "text-anchor":"middle"}, "No data yet"));
+    }
+    // average line
+    svg.appendChild(el("line", {x1:L, x2:width-R, y1:y(s.avg), y2:y(s.avg), stroke:"#8a959d", "stroke-dasharray":"4 4", "stroke-width":1}));
+    const col = s.group === "training" ? "var(--train)" : "var(--well)";
+    const path = arr => { let d = "", pen = false; arr.forEach((v, j) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(a + j).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); return d; };
+    svg.appendChild(el("path", {d:path(vals), fill:"none", stroke:col, "stroke-width":1.2, opacity:.4, "stroke-linejoin":"round"}));
+    svg.appendChild(el("path", {d:path(sms), fill:"none", stroke:col, "stroke-width":3, "stroke-linecap":"round", "stroke-linejoin":"round"}));
+    const cross = el("line", {y1:T, y2:H-B, stroke:"#23303a", "stroke-width":1, visibility:"hidden", class:"cross"}); svg.appendChild(cross);
+    const dot = el("circle", {r:4.5, fill:col, stroke:"#fff", "stroke-width":2, visibility:"hidden", class:"dot"}); svg.appendChild(dot);
+    svg._m = {x, y, a, b, L, R, width, key:k};
+    panel.appendChild(svg); host.appendChild(panel);
+  });
+  $("#legendNote").textContent = state.showStr ? "Shaded stretches: ▲ most wellness measures were improving at once; ▼ most were worsening. Descriptive only – it does not mean training caused them." : "";
+  $("#span").textContent = D.span;
+}
+
+function hover(clientX, svgs){
+  const host = $("#panels"), first = svgs[0]; if (!first) return;
+  const m = first._m, rect = first.getBoundingClientRect(), scale = m.width / rect.width;
+  const px = (clientX - rect.left) * scale;
+  let i = Math.round(m.a + (px - m.L) / (m.width - m.L - m.R) * (m.b - m.a));
+  i = Math.max(m.a, Math.min(m.b, i));
+  const rows = [];
+  svgs.forEach(sv => {
+    const mm = sv._m, s = byKey[mm.key], xx = mm.x(i);
+    const c = sv.querySelector(".cross"), d = sv.querySelector(".dot");
+    c.setAttribute("x1", xx); c.setAttribute("x2", xx); c.setAttribute("visibility", "visible");
+    const v = s.values[i];
+    if (v != null) { d.setAttribute("cx", xx); d.setAttribute("cy", mm.y(v)); d.setAttribute("visibility", "visible"); } else d.setAttribute("visibility", "hidden");
+    rows.push([s.label, v == null ? "no data" : f(v, s.dec) + " " + s.short]);
+  });
+  const tip = $("#tip"); tip.replaceChildren();
+  const b = document.createElement("b"); b.textContent = "Week of " + fmtDate(i); tip.appendChild(b);
+  rows.forEach(([a, v]) => { const r = document.createElement("div"); r.className = "r"; const s1 = document.createElement("span"), s2 = document.createElement("span"); s1.textContent = a; s2.textContent = v; r.append(s1, s2); tip.appendChild(r); });
+  tip.style.display = "block";
+  const hr = host.getBoundingClientRect(); let left = clientX - hr.left + 14; if (left + 240 > hr.width) left = clientX - hr.left - 250; if (left < 0) left = 4;
+  tip.style.position = "absolute"; host.appendChild(tip); tip.style.left = left + "px"; tip.style.top = (first.getBoundingClientRect().top - hr.top + 8) + "px";
+}
+function clearHover(){ $("#tip").style.display = "none"; document.querySelectorAll(".cross,.dot").forEach(e => e.setAttribute("visibility", "hidden")); }
+const host = $("#panels");
+host.addEventListener("pointermove", e => hover(e.clientX, [...host.querySelectorAll("svg")]));
+host.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") clearHover(); });
+document.addEventListener("pointerdown", e => { if (!host.contains(e.target)) clearHover(); });
+host.addEventListener("pointerdown", e => hover(e.clientX, [...host.querySelectorAll("svg")]));
+
+// controls
+document.querySelectorAll("#range button").forEach(btn => btn.addEventListener("click", () => {
+  state.range = +btn.dataset.r; document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", x === btn)); render();
+}));
+$("#showStr").addEventListener("change", e => { state.showStr = e.target.checked; render(); });
+const chips = $("#chips");
+D.series.forEach(s => {
+  const l = document.createElement("label"); l.className = "chip " + (s.group === "training" ? "t" : "w");
+  const i = document.createElement("input"); i.type = "checkbox"; i.checked = state.sel.includes(s.key);
+  i.addEventListener("change", () => { state.sel = D.series.filter(x => (x.key === s.key ? i.checked : state.sel.includes(x.key))).map(x => x.key); if (!state.sel.length) { state.sel = [s.key]; i.checked = true; } render(); });
+  l.append(i, document.createTextNode(s.label)); chips.appendChild(l);
+});
+// cards, notes
+const cards = $("#cards");
+D.cards.forEach(c => { const d = document.createElement("div"); d.className = "card"; const t = document.createElement("div"); t.className = "tag"; t.textContent = c.tag; const h = document.createElement("p"); h.className = "big"; h.textContent = c.head; const p = document.createElement("p"); p.textContent = c.body; d.append(t, h, p); cards.appendChild(d); });
+let lastW = 0; new ResizeObserver(() => { const w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }).observe(host);
+render();
+window.__v2 = {state, render};
+</script>
+</body>
+</html>
