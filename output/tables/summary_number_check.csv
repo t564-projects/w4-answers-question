@@ -1,0 +1,243 @@
+claim,value_in_table,written_in_summary,decimals,ok
+monthly train_hours 2026-05,3.30302858824371,3.3,1,True
+monthly train_hours 2026-07,7.092703969401699,7.1,1,True
+monthly train_hours 2026-08,7.692181912357234,7.7,1,True
+monthly train_hours 2026-09,6.777632195790608,6.8,1,True
+monthly train_hours 2026-10,5.730693948397072,5.7,1,True
+monthly train_hours 2026-11,6.4416929725364405,6.4,1,True
+monthly train_hours 2025-05,7.955655651571076,8.0,1,True
+monthly train_hours 2025-06,3.152341053432888,3.2,1,True
+monthly train_hours 2025-04,4.197452707209139,4.2,1,True
+monthly train_hours 2025-10,4.309757841787032,4.3,1,True
+monthly train_hours 2025-11,5.837712551894011,5.8,1,True
+monthly train_hours 2026-01,3.894880977070032,3.9,1,True
+monthly train_hours 2026-03,2.536057958295268,2.5,1,True
+monthly train_hours 2026-04,3.711243872607197,3.7,1,True
+monthly train_load 2026-05,249.7112805766444,249.7,1,True
+monthly train_load 2026-07,459.8361363564768,459.8,1,True
+monthly train_load 2026-08,465.6009299985824,465.6,1,True
+monthly train_load 2026-09,384.839480082194,384.8,1,True
+monthly train_load 2026-10,383.7630054104713,383.8,1,True
+monthly train_load 2026-11,474.1243540445964,474.1,1,True
+monthly train_load 2025-10,325.72698826943673,325.7,1,True
+monthly train_load 2025-11,306.10721791585286,306.1,1,True
+monthly train_load 2026-01,211.3994893720073,211.4,1,True
+monthly train_load 2026-03,145.5728292157573,145.6,1,True
+monthly sessions 2025-10,10.612903225806452,10.6,1,True
+monthly sessions 2025-11,15.166666666666666,15.2,1,True
+monthly sessions 2026-04,17.733333333333334,17.7,1,True
+monthly sessions_ge10min 2025-10,7.903225806451614,7.9,1,True
+monthly sessions_ge10min 2025-11,10.033333333333331,10.0,1,True
+monthly sessions_ge10min 2026-04,6.3,6.3,1,True
+May 2025 total hours,35.23218931410048,35.0,0,True
+Jun-Sep 2025 load min,391.1422002156576,391.0,0,True
+Jun-Sep 2025 load max,472.9592826597152,473.0,0,True
+Apr-Sep 2025 hours min,3.152341053432888,3.2,1,True
+Apr-Sep 2025 hours max,7.955655651571076,8.0,1,True
+lowest hours month is 2026-03,1.0,1.0,0,True
+lowest load month is 2026-03,1.0,1.0,0,True
+vo2max lowest month Jul 2025,1.0,1.0,0,True
+vo2max low value,41.25806451612903,41.3,1,True
+vo2max highest month Oct 2026,1.0,1.0,0,True
+vo2max high value,44.61290322580645,44.6,1,True
+trend train_hours spearman_vs_time,0.3072289156626505,0.31,2,True
+trend train_hours ci_lo,-0.0444513738479897,-0.04,2,True
+trend train_hours ci_hi,0.533384968185421,0.53,2,True
+trend train_hours first_8wk_mean,6.298632555007934,6.3,1,True
+trend train_hours last_8wk_mean,6.165554036564297,6.2,1,True
+trend train_load spearman_vs_time,-0.0450652785357457,-0.05,2,True
+trend train_load ci_lo,-0.3807136560258629,-0.38,2,True
+trend train_load ci_hi,0.2080107012471751,0.21,2,True
+trend sessions first_8wk_mean,6.625,6.6,1,True
+trend sessions last_8wk_mean,15.75,15.8,1,True
+trend sessions spearman_vs_time,0.592926868656846,0.59,2,True
+trend sessions ci_lo,0.3085598943143814,0.31,2,True
+trend sessions ci_hi,0.7268714459514124,0.73,2,True
+trend vo2max first_8wk_mean,41.875,41.9,1,True
+trend vo2max last_8wk_mean,44.375,44.4,1,True
+trend vo2max spearman_vs_time,0.6442636790440893,0.64,2,True
+trend vo2max ci_lo,0.2276041697651777,0.23,2,True
+trend vo2max ci_hi,0.8279649454328145,0.83,2,True
+trend sleep_hours first_8wk_mean,7.173462301587302,7.2,1,True
+trend sleep_hours last_8wk_mean,5.982460317460317,6.0,1,True
+trend sleep_hours spearman_vs_time,-0.4610791012291754,-0.46,2,True
+trend sleep_hours ci_lo,-0.6208150108722069,-0.62,2,True
+trend sleep_hours ci_hi,-0.1581431800887057,-0.16,2,True
+trend sleep_score first_8wk_mean,72.86607142857143,72.9,1,True
+trend sleep_score last_8wk_mean,67.6577380952381,67.7,1,True
+trend sleep_score spearman_vs_time,-0.2482432170921912,-0.25,2,True
+trend sleep_score ci_lo,-0.4531036009244483,-0.45,2,True
+trend sleep_score ci_hi,0.0065489168332529,0.01,2,True
+trend bb_high first_8wk_mean,75.35714285714286,75.4,1,True
+trend bb_high last_8wk_mean,63.82142857142857,63.8,1,True
+trend bb_high spearman_vs_time,-0.2701888615194086,-0.27,2,True
+trend bb_high ci_lo,-0.4865075880945073,-0.49,2,True
+trend bb_high ci_hi,0.0088158504157393,0.01,2,True
+trend rhr spearman_vs_time,-0.086956998299992,-0.09,2,True
+trend hrv_reliable spearman_vs_time,-0.0183789568730039,-0.02,2,True
+trend stress_avg spearman_vs_time,0.1303245578458334,0.13,2,True
+sessions_ge10 first8 (not quoted as 6.0->9.3; check 6.0),6.0,6.0,1,True
+hrv/rhr/stress CIs include 0,1.0,1.0,0,True
+hours trend CI includes 0,1.0,1.0,0,True
+mix era A cycling sessions_share_pct,33.597883597883595,33.6,1,True
+mix era B cycling sessions_share_pct,63.59649122807018,63.6,1,True
+mix era A cycling hours_share_pct,17.221329510195197,17.2,1,True
+mix era B cycling hours_share_pct,37.78390127306818,37.8,1,True
+mix era A cycling load_share_pct,10.50879679686236,10.5,1,True
+mix era B cycling load_share_pct,40.87128914551597,40.9,1,True
+mix era A running load_share_pct,63.071876664973985,63.1,1,True
+mix era B running load_share_pct,42.66452028907605,42.7,1,True
+mix era A swimming hours_share_pct,8.793535923008053,8.8,1,True
+mix era B swimming hours_share_pct,0.0,0.0,1,True
+mix era A strength hours_share_pct,28.162422194621648,28.2,1,True
+mix era B strength hours_share_pct,36.41937573681852,36.4,1,True
+mix era B swimming sessions_per_week,0.0,0.0,1,True
+cramers v,0.3623390401709825,0.36,2,True
+overall cycling share sessions,49.9,49.9,1,True
+overall cycling share hours,25.8,25.8,1,True
+overall cycling share load,23.2,23.2,1,True
+monthly sleep_hours 2025-07,7.009195402298852,7.0,1,True
+monthly sleep_hours 2025-08,7.1672222222222235,7.2,1,True
+monthly sleep_hours 2025-10,6.479012345679012,6.5,1,True
+monthly sleep_hours 2026-09,6.014880952380952,6.0,1,True
+monthly sleep_hours 2026-10,5.724712643678161,5.7,1,True
+monthly sleep_score 2025-08,80.06666666666666,80.1,1,True
+monthly sleep_score 2025-10,66.06451612903226,66.1,1,True
+monthly sleep_score 2025-12,66.4,66.4,1,True
+monthly sleep_score 2026-09,67.5,67.5,1,True
+monthly sleep_score 2026-10,67.72413793103448,67.7,1,True
+monthly stress_avg 2026-08,28.580645161290324,28.6,1,True
+monthly stress_avg 2025-12,38.54838709677419,38.5,1,True
+monthly stress_avg 2026-05,36.806451612903224,36.8,1,True
+monthly rhr 2025-09,53.7,53.7,1,True
+monthly rhr 2026-06,60.1,60.1,1,True
+monthly rhr 2026-08,54.483870967741936,54.5,1,True
+monthly hrv_reliable 2025-10,55.76923076923077,55.8,1,True
+monthly hrv_reliable 2026-02,61.57142857142857,61.6,1,True
+monthly hrv_reliable 2026-06,50.92857142857143,50.9,1,True
+monthly hrv_reliable 2026-08,63.516129032258064,63.5,1,True
+monthly hrv_reliable 2026-10,55.06896551724138,55.1,1,True
+monthly bb_high 2025-08,86.25806451612904,86.3,1,True
+monthly bb_high 2026-02,84.92857142857143,84.9,1,True
+monthly bb_high 2026-08,85.38709677419355,85.4,1,True
+monthly bb_high 2025-10,59.83870967741935,59.8,1,True
+monthly bb_high 2025-12,59.354838709677416,59.4,1,True
+monthly bb_high 2026-10,62.806451612903224,62.8,1,True
+sleep hours Oct 2026 is lowest month overall,1.0,1.0,0,True
+stress lowest Aug 2026 / highest Dec 2025,1.0,1.0,0,True
+rhr full-month lowest Sep 2025 / highest Jun 2026,1.0,1.0,0,True
+number of 6-wk stretches,9.0,9.0,0,True
+all stretches >=6 weeks,1.0,1.0,0,True
+stretch 1 start/dir/end,1.0,1.0,0,True
+stretch 2 start/dir/end,1.0,1.0,0,True
+stretch 3 start/dir/end,1.0,1.0,0,True
+stretch 4 start/dir/end,1.0,1.0,0,True
+stretch 5 start/dir/end,1.0,1.0,0,True
+stretch 6 start/dir/end,1.0,1.0,0,True
+stretch 7 start/dir/end,1.0,1.0,0,True
+stretch 8 start/dir/end,1.0,1.0,0,True
+stretch 9 start/dir/end,1.0,1.0,0,True
+stretch 7 length 13 weeks,13.0,13.0,0,True
+stretch 8 train_hours_during_z,0.9805993425387164,0.98,2,True
+stretch 8 train_hours_before4w_z,-0.2794818856848612,-0.28,2,True
+stretch 9 train_hours_during_z,0.8685029946434588,0.87,2,True
+stretch 9 train_hours_before4w_z,1.1066424024520791,1.11,2,True
+stretch 2 train_hours_during_z,0.5667875515559484,0.57,2,True
+stretch 7 train_hours_during_z,-0.7004295995289805,-0.7,2,True
+stretch 6 train_load_during_z,-0.8447623050093865,-0.84,2,True
+share windows flagged (6wk) %,25.64102564102564,25.6,1,True
+null mean share %,1.55897435897435,1.6,1,True
+BBhigh vs daily stress,-0.869,-0.87,2,True
+BBwake vs sleep score,0.796,0.8,2,True
+together,8.0,8.0,0,True
+opposite,4.0,4.0,0,True
+unclear,7.0,7.0,0,True
+n changes,19.0,19.0,0,True
+excl partial together,7.0,7.0,0,True
+excl partial opposite,3.0,3.0,0,True
+excl partial unclear,7.0,7.0,0,True
+together 2025-05,1.0,1.0,0,True
+together 2025-10,1.0,1.0,0,True
+together 2026-02,1.0,1.0,0,True
+together 2026-03,1.0,1.0,0,True
+together 2026-05,1.0,1.0,0,True
+together 2026-06,1.0,1.0,0,True
+together 2026-07,1.0,1.0,0,True
+together 2026-09,1.0,1.0,0,True
+opposite 2025-08,1.0,1.0,0,True
+opposite 2026-01,1.0,1.0,0,True
+opposite 2026-04,1.0,1.0,0,True
+opposite 2026-11,1.0,1.0,0,True
+Feb 2026 8 better,8.0,8.0,0,True
+Sep 2026 8 worse,8.0,8.0,0,True
+Aug 2025 7 better,7.0,7.0,0,True
+Apr 2026 none better,0.0,0.0,0,True
+Apr 2026 4 worse,4.0,4.0,0,True
+Nov 2026 5 worse,5.0,5.0,0,True
+supported main pairs,0.0,0.0,0,True
+pairs per family,32.0,32.0,0,True
+hours x stress rho,-0.3390705679862306,-0.34,2,True
+hours x stress ci_lo,-0.5525602698992969,-0.55,2,True
+hours x stress ci_hi,-0.0772955092892601,-0.08,2,True
+hours x stress q_bh,0.0548664805725002,0.055,3,True
+hours x stress raw q,0.0983119730170692,0.1,2,True
+every other pair max |rho|,0.2563494395701272,0.26,2,True
+median |rho| (32 pairs),0.12054489735947269,0.12,2,True
+max |rho|,0.3390705679862306,0.34,2,True
+sleep pairs max |rho|,0.1333277360312329,0.13,2,True
+weeks complete,83.0,83.0,0,True
+HRV weeks,57.0,57.0,0,True
+lag1 CIs excluding 0,8.0,8.0,0,True
+lag0 CIs excluding 0,2.0,2.0,0,True
+min q lag1,0.1297542786192847,0.13,2,True
+lag train_hours hrv_reliable rho_lag1,0.3074280528908478,0.31,2,True
+lag train_hours bb_wake rho_lag1,0.2081279045722184,0.21,2,True
+lag train_hours stress_avg rho_lag1,-0.2233214701624928,-0.22,2,True
+lag train_hours bb_high rho_lag1,0.2033608689500549,0.2,2,True
+lag train_load bb_high rho_lag1,0.2484191508581752,0.25,2,True
+lag train_load bb_wake rho_lag1,0.2433691405187144,0.24,2,True
+lag train_load stress_avg rho_lag1,-0.3141128198430579,-0.31,2,True
+lag train_hours rhr rho_lag1_partial,-0.2712063435157656,-0.27,2,True
+lag train_hours rhr ci_lo_lag1_partial,-0.4667036690631074,-0.47,2,True
+lag train_hours rhr ci_hi_lag1_partial,-0.0595618248301018,-0.06,2,True
+hours-HRV lag CI lower ~0,0.0003294053214249,0.0,2,True
+survive all variants,0.0,0.0,0,True
+hours-stress rho min across 18,-0.3599196247467893,-0.36,2,True
+hours-stress rho max across 18,-0.2562224526834327,-0.26,2,True
+combos,18.0,18.0,0,True
+hours-stress CI incl 0 count,3.0,3.0,0,True
+those 3 are expected combos,1.0,1.0,0,True
+hrv era linear rho,-0.2562224526834327,-0.26,2,True
+hrv era linear ci lo,-0.5674910920706391,-0.57,2,True
+hrv era linear ci hi,0.0994446491719803,0.1,2,True
+min q across 18 >= .05,1.0,1.0,0,True
+sessions x stress main rho,-0.2563494395701272,-0.26,2,True
+sessions x stress main ci_lo,-0.4485428582985339,-0.45,2,True
+sessions x stress main ci_hi,-0.015087219917687,-0.02,2,True
+raw sessions x stress CI excl 0 (expect False),0.0,0.0,0,True
+vo2max sleep_hours raw,-0.2962391813618678,-0.3,2,True
+vo2max bb_high raw,-0.274971368834267,-0.27,2,True
+vo2max sleep_hours linear,-0.0132026363292892,-0.01,2,True
+vo2max bb_high linear,-0.0667898073128751,-0.07,2,True
+load x HRV main rho,-0.1985999481462276,-0.2,2,True
+load x HRV main ci_lo,-0.4603773744732383,-0.46,2,True
+load x HRV main ci_hi,0.1292121777242316,0.13,2,True
+load x HRV hrv_incl_onboarding rho,0.0006112809113642,0.0,2,True
+load x HRV hrv_incl_onboarding ci_lo,-0.3391974066009364,-0.34,2,True
+load x HRV hrv_incl_onboarding ci_hi,0.2599859259680709,0.26,2,True
+onboarding days,18.0,18.0,0,True
+hours x sleep_score (main),0.1154863355862474,0.12,2,True
+hours x sleep_hours (main),0.0141891608244826,0.01,2,True
+hours x sleep_hours (sleep_hours_all),0.0678812812224507,0.07,2,True
+stretch rob: hrv_dropped all True,1.0,1.0,0,True
+stretch rob: sleep dropped all True,1.0,1.0,0,True
+stretch 3 not found in HRV era,1.0,1.0,0,True
+stretch 1 untestable in 2 variants,1.0,1.0,0,True
+stretch 2 untestable in HRV era,1.0,1.0,0,True
+fragmentary nights,31.0,31.0,0,True
+cycling <10 min share %,56.981981981981974,57.0,0,True
+fragmentary median window h,3.45,3.5,1,True
+Apr 2025 days,26.0,26.0,0,True
+Nov 2026 days,12.0,12.0,0,True
+RPE coverage min %,33.0,33.0,0,True
+RPE coverage max %,84.0,84.0,0,True

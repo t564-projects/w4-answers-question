@@ -1,0 +1,10 @@
+stretch,start_week,end_week,direction,excl_partial_months,hrv_era_only,sleep_score_dropped_hours_all_used,hrv_dropped
+1,2025-04-07,2025-05-12,wellness improving,not testable (weeks outside variant sample),not testable (weeks outside variant sample),True,True
+2,2025-05-26,2025-06-30,wellness worsening,True,not testable (weeks outside variant sample),True,True
+3,2025-09-08,2025-10-27,wellness worsening,True,False,True,True
+4,2025-10-13,2025-11-24,wellness improving,True,True,True,True
+5,2025-11-10,2025-12-22,wellness worsening,True,True,True,True
+6,2026-01-05,2026-02-23,wellness improving,True,True,True,True
+7,2026-02-23,2026-05-18,wellness worsening,True,True,True,True
+8,2026-06-29,2026-08-03,wellness improving,True,True,True,True
+9,2026-08-03,2026-09-21,wellness worsening,True,True,True,True

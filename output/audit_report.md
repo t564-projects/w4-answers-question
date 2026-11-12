@@ -103,7 +103,7 @@ Nights with < 4 h asleep: 17. Flagged rows: `audit_outliers_daily.csv`. Activity
 | Days with sessions but zero load | 0 | OK (the one load-less indoor ride shares its day with other sessions) |
 | Nights with a score but no stage split (no REM) | 31; median window 3.5 h, median score 35 | fragmentary/short nights, NOT random: dropping them biases sleep hours up -> use sleep_hours_all as robustness |
 | Nights < 4 h asleep (with stages) | 17; median score 45 | kept; real short sleeps or partial wear |
-| Cycling sessions shorter than 10 min | 57% of 444; median 9 min (since Apr-2026 about 9-15 min) | session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided |
+| Cycling sessions shorter than 10 min | 57% of 444; overall median 9 min; monthly medians Apr-Nov 2026: 5-9 min | session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided |
 | HRV days flagged ONBOARDING / UNKNOWN / BELOW / IN_RANGE / ABOVE | IN_RANGE 367; ONBOARDING 18; BELOW 15; ABOVE 6; UNKNOWN 2 | see HRV note |
 | SpO2 and skin-temperature values present | 0 of 408 daily records have a value (keys exist, values absent) | empty, as you said |
 
@@ -120,7 +120,7 @@ Nights with < 4 h asleep: 17. Flagged rows: `audit_outliers_daily.csv`. Activity
 | HRV starts Sep 2025 | first value 2025-09-18; 406 values; 18 ONBOARDING days (2025-09-18 to 2025-10-05); 2 records without a value | RIGHT; onboarding is only the first 18 days (2.5 weeks), so the baseline issue is smaller than feared |
 | SpO2 and skin temperature empty | no values in any of 408 records | RIGHT |
 | Acute load calendarDate is epoch ms | yes; also 437 of 586 days have multiple snapshots | RIGHT; extra finding: need last-snapshot-per-day rule |
-| 19 months of data | 20 calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial | WRONG: 20 calendar months, and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th) |
+| 19 months of data | 20 calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial | ROUGHLY RIGHT in elapsed time (19.3 months), but the data touches 20 calendar months and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th) |
 | Nov-2026 is partial | 12 days of data | RIGHT (and so is Apr-2025, 26 days) |
 | Volume rose from April 2026 | hours/week: May-25..Mar-26 median 4.7 vs Apr-26..Oct-26 median 5.7; sessions/week 7.2 vs 16.7 | PARTLY: sessions/week jumped in Apr-26 (17.7) but fell back in May (6.8) and rose again from Jun-26; hours and load per week only rose from Jul-26. An earlier session burst occurred Oct-Nov 2025 (10.6, 15.2/wk) with no hours rise. Most of the extra sessions are very short rides |
 | Cycling dominates | cycling (incl. indoor): 50% of sessions, 26% of hours, 23% of load; share of sessions was ~3-26% in most months of 2025 and 57-78% from Jun-2026 | PARTLY: true for session COUNT and only since Oct-2025 (and Jun-2026 onward); by hours strength leads overall, by load running leads (54%) |

@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training and wellness dashboard</title>
+<style>
+:root{
+  --bg:#f5f7f6; --card:#ffffff; --ink:#1f2937; --muted:#566070; --hair:#dfe4e6; --grid:#e9edef;
+  --train:#2a6f97; --well:#1b7f79; --amber:#9a5b0a; --blue:#2a6f97; --orange:#a85410;
+  --focus:#1d4ed8; --chip:#eef2f3;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.25;margin:8px 0 4px}
+h2{font-size:1.05rem;margin:0 0 6px}
+.lede{margin:0 0 12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;margin:12px 0}
+.howto ul{margin:6px 0 0;padding-left:1.2rem}
+.howto li{margin:4px 0}
+.stands li{margin:3px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.group .lbl{font-size:.8rem;color:var(--muted);margin-right:2px}
+button,input[type=date],select{font:inherit;font-size:.9rem;color:var(--ink)}
+.btn{background:var(--chip);border:1px solid var(--hair);border-radius:8px;padding:7px 11px;min-height:36px;cursor:pointer}
+.btn[aria-pressed="true"]{background:#fff;border-color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ink)}
+.btn[aria-pressed="true"]::before{content:"\2713\00a0"}
+input[type=date],select{border:1px solid var(--hair);border-radius:8px;padding:6px 8px;min-height:36px;background:#fff;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips .gl{font-size:.8rem;color:var(--muted);align-self:center;margin:0 2px 0 6px}
+.chip{border-radius:999px;padding:5px 11px;min-height:32px;font-size:.85rem;border:1px solid var(--hair);background:var(--chip);cursor:pointer}
+.chip[aria-pressed="true"]{background:#fff;border-color:var(--ink);font-weight:600}
+.chip[aria-pressed="true"]::before{content:"\2713\00a0"}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hidden{display:none !important}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);margin:14px 0 0;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin:2px 0 8px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:12px;border:1px solid var(--hair);display:inline-block}
+.sw.imp{background:rgba(42,157,143,.18);border-color:var(--well)}
+.sw.wor{background:repeating-linear-gradient(45deg,rgba(180,105,14,.45) 0 1.5px,rgba(233,162,59,.06) 1.5px 6px);border-color:var(--amber)}
+.sw.nod{background:repeating-linear-gradient(-45deg,#d4d9dc 0 2px,#f1f3f4 2px 5px)}
+.sw.part{background:#fff repeating-linear-gradient(45deg,transparent 0 4px,rgba(31,41,55,.35) 4px 5.5px)}
+.ln{width:22px;height:0;border-top:2.5px solid var(--train);display:inline-block}
+.ln.faint{border-top-width:1.5px;opacity:.4}
+.scale{display:inline-block;width:150px;height:12px;border:1px solid var(--hair);border-radius:3px}
+.stage{position:relative}
+#panels{touch-action:pan-y;outline-offset:2px}
+.grouphead{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px;border-bottom:1px solid var(--hair)}
+.panel{padding:6px 0 2px}
+.phead{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.ptitle{font-weight:650;font-size:.98rem}
+.punit{font-size:.8rem;color:var(--muted)}
+.ptrend{font-size:.78rem;color:var(--muted)}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:inherit}
+.tip{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid #9aa4ad;border-radius:8px;padding:8px 10px;
+  font-size:.82rem;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.12);width:max-content;max-width:min(320px,calc(100vw - 40px));display:none}
+.tip .d{color:var(--muted);margin-bottom:4px}
+.tip .r{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+.tip .k{display:inline-block;width:14px;height:0;border-top:3px solid;align-self:center;flex:none}
+.tip .v{font-weight:700}
+.tip .n{color:var(--muted)}
+.tip .s{margin-top:5px;padding-top:4px;border-top:1px solid var(--hair);color:var(--ink)}
+.note{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+details>summary{cursor:pointer;font-weight:600;min-height:32px}
+.tblwrap{overflow:auto;max-height:340px;border:1px solid var(--hair);border-radius:8px;margin-top:8px}
+table{border-collapse:collapse;font-size:.82rem;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+thead th{position:sticky;top:0;background:#f1f4f5;z-index:1}
+td.l,th.l{text-align:left;white-space:normal}
+.hmwrap{position:relative;overflow-x:auto;padding-bottom:4px}
+table.heat{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:100%;min-width:100%;font-size:.78rem}
+table.heat th,table.heat td{border:0;padding:0;background:none;position:static;white-space:normal}
+table.heat th.rl{text-align:left;font-weight:500;font-size:.8rem;width:128px;padding-right:6px;position:sticky;left:0;background:var(--card);z-index:2}
+table.heat th.ch{font-weight:600;font-size:.72rem;color:var(--muted);text-align:center;line-height:1.15;padding:2px 0;position:static;background:none}
+table.heat th.gh{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:8px;position:static;background:none}
+table.heat td.c{height:34px;text-align:center;vertical-align:middle;border-radius:4px;font-variant-numeric:tabular-nums;cursor:default;position:relative}
+table.heat td.c .g{font-size:.6rem;position:absolute;top:1px;right:3px;opacity:.9}
+table.heat td.part{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(31,41,55,.16) 5px 6.5px)}
+table.heat td.miss{background:repeating-linear-gradient(-45deg,#d4d9dc 0 2px,#f1f3f4 2px 5px);color:var(--muted)}
+table.heat td.s{height:30px;background-color:#f1f4f5;font-weight:700;border-radius:4px}
+table.heat td.s.rel-t{background-color:#cfe3ef}
+table.heat td.s.rel-o{background-color:#f6dcc2}
+table.heat td.c:hover{outline:2px solid var(--ink);outline-offset:-1px}
+table.heat.tr{table-layout:auto;width:auto;min-width:100%}
+table.heat.tr th.rl{width:84px;min-width:84px}
+table.heat.tr td.c,table.heat.tr th.ch{min-width:56px}
+.rel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.rel{grid-template-columns:1fr}}
+.relsel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-bottom:8px}
+.relsel label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:2px}
+.statbox{border:1px solid var(--hair);border-radius:10px;padding:12px;background:#fbfcfc;min-width:0}
+.big{font-size:1.6rem;font-weight:700;line-height:1.1}
+.badge{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:.78rem;margin:2px 4px 2px 0;background:#fff}
+.verdict{font-weight:650;margin:6px 0}
+table.grid{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:.78rem}
+table.grid th,table.grid td{border:0;padding:0;background:none;position:static;white-space:normal;text-align:center}
+table.grid th.rl{text-align:left;font-weight:500;width:96px;padding-right:4px;position:static}
+table.grid th.ch{font-size:.7rem;font-weight:600;color:var(--muted);line-height:1.15;vertical-align:bottom;padding-bottom:3px;position:static;background:none}
+table.grid button{width:100%;min-height:44px;border:0;border-radius:4px;cursor:pointer;font-size:.74rem;font-variant-numeric:tabular-nums;padding:2px}
+table.grid button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-1px}
+footer{margin:18px 0 40px}
+footer ul{padding-left:1.2rem;margin:8px 0}
+footer li{margin:5px 0}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){
+  .wrap{padding:10px}
+  h1{font-size:1.3rem}
+  .card{padding:12px}
+  table.grid th.rl{width:64px;font-size:.7rem}
+  table.grid th.ch{font-size:.62rem}
+  table.grid button{font-size:.66rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Training and wellness</h1>
+  <p class="lede">One person's Garmin data, <span id="spanText"></span>. Descriptive only: it shows what happened, not why.</p>
+</header>
+
+<section class="card howto" aria-labelledby="how">
+  <h2 id="how">How to read this</h2>
+  <ul>
+    <li>Three views of the same data: <strong>Timeline</strong> (week by week), <strong>Months</strong> (each month against your own average) and <strong>Relationships</strong> (does training line up with wellness?).</li>
+    <li>"Better" and "worse" for wellness measures are a summarising convention (for example more sleep, lower stress), not a clinical judgement.</li>
+    <li>Lines or colours that rise and fall together are <strong>not</strong> evidence that one drives the other. In the full analysis, week-to-week links between training and wellness were weak and none held up after allowing for the number of comparisons.</li>
+    <li>ρ (rho) is a score from −1 to +1. The "95% range" is the span of values the data cannot rule out; if it includes 0, "no relationship" is still possible.</li>
+  </ul>
+</section>
+
+<section class="card" aria-label="Filters">
+  <div class="controls">
+    <div class="group" role="group" aria-label="Time range">
+      <span class="lbl">Range</span>
+      <button class="btn" data-range="13" aria-pressed="false">3 months</button>
+      <button class="btn" data-range="26" aria-pressed="false">6 months</button>
+      <button class="btn" data-range="52" aria-pressed="false">1 year</button>
+      <button class="btn" data-range="all" aria-pressed="true">All</button>
+    </div>
+    <div class="group">
+      <label class="lbl" for="dFrom">From</label><input type="date" id="dFrom">
+      <label class="lbl" for="dTo">To</label><input type="date" id="dTo">
+    </div>
+    <div class="group tl-only" role="group" aria-label="Line style">
+      <button class="btn" id="mSmooth" aria-pressed="true">4-week average</button>
+      <button class="btn" id="mRaw" aria-pressed="false">Weekly values</button>
+    </div>
+    <div class="group tl-only">
+      <button class="btn" id="tStretch" aria-pressed="true">Show stretches</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Measures to show"></div>
+  <p class="note hidden" id="relRangeNote">The Relationships view always uses all weeks (its statistics were computed on the whole period). Weeks inside your selected range are drawn solid; others are faded.</p>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Views">
+  <button class="tab" role="tab" id="tabT" aria-controls="pT" aria-selected="true" data-tab="timeline">Timeline</button>
+  <button class="tab" role="tab" id="tabM" aria-controls="pM" aria-selected="false" data-tab="months" tabindex="-1">Months</button>
+  <button class="tab" role="tab" id="tabR" aria-controls="pR" aria-selected="false" data-tab="relations" tabindex="-1">Relationships</button>
+</div>
+
+<div id="pT" role="tabpanel" aria-labelledby="tabT">
+<section class="card">
+  <p class="note" style="margin-top:0">Each panel is one measure, per week, on the same dates. Hover, touch or use the arrow keys to read the same week in every panel. <strong>Shaded stretches</strong> are runs of 6+ weeks when most wellness measures moved the same way (▲ solid teal = improving, ▼ hatched amber = worsening). The grey note under each title is the trend over the <em>whole period</em>.</p>
+  <div class="legend" id="legend" aria-label="Legend"></div>
+  <div class="stage" id="stage">
+    <div id="panels" tabindex="0" role="group" aria-label="Timeline panels. Use left and right arrow keys to move between weeks."></div>
+    <svg id="xaxis" height="30" aria-hidden="true"></svg>
+    <div id="tip" class="tip" role="status"></div>
+  </div>
+  <div class="sr" id="live" aria-live="polite"></div>
+  <p class="note" id="edgeNote"></p>
+</section>
+<section class="card stands" aria-labelledby="st">
+  <h2 id="st">What stands out</h2>
+  <ul id="standsList"></ul>
+</section>
+<section class="card">
+  <details id="stretchDetails">
+    <summary>Details of the shaded stretches</summary>
+    <p class="note">Training figures are in standard deviations (SD) from your own average over the whole study: 0 = average, +1 = one SD above, −1 = one SD below. "Before" means the 4 weeks preceding the stretch. Stretches can overlap at turning points, and #7 is a merged run longer than 8 weeks. Whether wellness moved after training or for other reasons cannot be told from this.</p>
+    <div class="tblwrap"><table id="stretchTable"></table></div>
+  </details>
+</section>
+<section class="card">
+  <details id="tableDetails">
+    <summary>Show the plotted data as a table</summary>
+    <div class="tblwrap"><table id="dataTable"></table></div>
+  </details>
+</section>
+</div>
+
+<div id="pM" role="tabpanel" aria-labelledby="tabM" class="hidden">
+<section class="card">
+  <p class="note" style="margin-top:0">Each cell is a monthly average. Colour shows how far it is from <em>your own</em> average across the full months (in standard deviations, SD). Training values are per week. Hover or tap a cell for details.</p>
+  <div class="controls" style="margin:6px 0 8px">
+    <div class="group" role="group" aria-label="Colour meaning">
+      <span class="lbl">Colour shows</span>
+      <button class="btn" id="cNeutral" aria-pressed="true">Above / below my average</button>
+      <button class="btn" id="cBetter" aria-pressed="false">Better / worse (wellness rows)</button>
+    </div>
+  </div>
+  <div class="legend" id="mLegend"></div>
+  <div class="hmwrap" id="hmWrap"><div class="tip" id="mtip" role="status"></div></div>
+  <p class="note" id="mCounts"></p>
+  <p class="note">The last three rows compare each month with the one before. "Together" = training (hours and load) up with most wellness measures better, or both down with most worse. "Opposite" = training up with wellness worse, or down with wellness better. These labels and the "flat" cutoff (changes smaller than 0.25 SD count as flat) are my own conventions and were not tested with other cutoffs. * = partial month.</p>
+</section>
+</div>
+
+<div id="pR" role="tabpanel" aria-labelledby="tabR" class="hidden">
+<section class="card stands">
+  <h2>What stands out</h2>
+  <ul id="relStands"></ul>
+</section>
+<section class="card">
+  <div class="relsel">
+    <label>Training measure<select id="selT"></select></label>
+    <label>Wellness measure<select id="selW"></select></label>
+    <div class="group" role="group" aria-label="Which weeks to pair">
+      <button class="btn" data-mode="same" aria-pressed="true">Same week</button>
+      <button class="btn" data-mode="next" aria-pressed="false">Next week</button>
+      <button class="btn" data-mode="partial" aria-pressed="false">Next week, this week's wellness held fixed</button>
+    </div>
+    <div class="group" role="group" aria-label="Long-term trend">
+      <button class="btn" data-detr="raw" aria-pressed="false">Raw values</button>
+      <button class="btn" data-detr="lin" aria-pressed="true">Long-term trend removed</button>
+    </div>
+  </div>
+  <div class="rel">
+    <div>
+      <div class="stage" id="scWrap">
+        <svg id="scatter" role="img" tabindex="0" aria-label="Scatterplot of weekly values. Use left and right arrow keys to step through weeks."></svg>
+        <div class="tip" id="stip" role="status"></div>
+      </div>
+      <div class="legend" style="margin-top:6px"><span><i class="scale" style="background:linear-gradient(90deg,#c3d9e6,#1c4f6b)"></i> lighter = earlier weeks, darker = later weeks</span><span><i class="ln" style="border-top:2px dashed #566070"></i> robust trend line (Theil–Sen)</span></div>
+      <p class="note" id="scNote"></p>
+    </div>
+    <div class="statbox" id="statbox" aria-live="polite"></div>
+  </div>
+</section>
+<section class="card">
+  <h2>All 32 pairs at a glance</h2>
+  <p class="note" style="margin-top:0">Each cell is ρ for the current choice of weeks and trend. Blue = positive, orange = negative (not good or bad). <strong>◆</strong> = the 95% range excludes 0, before allowing for 32 comparisons. <strong>✓</strong> = still supported after the correction. <strong>▫</strong> = fewer data points (HRV rests on 57 weeks). Tap a cell to plot that pair.</p>
+  <div class="legend" id="gLegend"></div>
+  <div id="gridWrap"></div>
+</section>
+<section class="card">
+  <details id="relTableDetails">
+    <summary>Show the plotted points as a table</summary>
+    <div class="tblwrap"><table id="relTable"></table></div>
+  </details>
+</section>
+</div>
+
+<footer>
+  <details>
+    <summary>Data reliability notes (tap to expand)</summary>
+    <p>This dashboard describes one person's Garmin data from 5 April 2025 to 12 November 2026. It is descriptive: it cannot show that training caused a change in wellness, or the reverse. It is not medical advice.</p><ul><li><strong>Partial months and weeks.</strong> April 2025 (26 days of data) and November 2026 (12 days) are incomplete. The weekly view plots only complete Monday–Sunday weeks (83 weeks, 7 April 2025 to 8 November 2026), so the first 2 days and last 4 days are not shown.</li><li><strong>HRV starts late.</strong> Overnight HRV exists from 18 September 2025. The first 18 days are flagged by Garmin as onboarding and are excluded, so the HRV panel starts in October 2025 and rests on 57 weeks. HRV results were sensitive to that choice.</li><li><strong>Sleep hours exclude 31 fragmentary nights.</strong> Those nights have a sleep score but no stage breakdown (median window about 3.5 hours), so they are left out of "Sleep hours" but kept in sleep score and sleep stress. A further 17 empty sleep records were dropped.</li><li><strong>Session counts are inflated by very short rides.</strong> 57% of cycling sessions last under 10 minutes. Training hours and training load are steadier measures; "Sessions ≥10 min" is provided as a cleaner count.</li><li><strong>Device scores are estimates.</strong> Stress, Body Battery, sleep score and VO2max are computed by Garmin's own algorithms. Stress is a physiological estimate, not a measure of how stressed you feel. VO2max is a whole-number estimate that changes in steps.</li><li><strong>The wellness measures overlap.</strong> Body Battery, daily stress and sleep score move closely together (for example Body Battery high against daily stress: correlation −0.87), so agreement between them is not independent evidence.</li><li><strong>Not shown.</strong> Blood oxygen and skin temperature are empty in the export. Perceived exertion and "feel" exist for only about two thirds of sessions and are not used.</li><li><strong>"Better" and "worse" are a convention.</strong> Arrows and labels such as "higher is better" are a summarising convention, not a clinical judgement.</li><li><strong>Stretches are exploratory.</strong> Shaded stretches mark 6 or more weeks in which at least 75% of the wellness measures moved the same way. About a quarter of all windows qualify by construction, and some stretches overlap at turning points.</li></ul>
+    <p class="note">Source: Garmin "Export Your Data" archive, summarised into weekly and monthly values. This file contains no raw activity records, locations or identifiers.</p>
+  </details>
+</footer>
+<div class="sr" id="live2" aria-live="polite"></div>
+</div>
+
+<script id="data" type="application/json">{"weeks":["2025-04-07","2025-04-14","2025-04-21","2025-04-28","2025-05-05","2025-05-12","2025-05-19","2025-05-26","2025-06-02","2025-06-09","2025-06-16","2025-06-23","2025-06-30","2025-07-07","2025-07-14","2025-07-21","2025-07-28","2025-08-04","2025-08-11","2025-08-18","2025-08-25","2025-09-01","2025-09-08","2025-09-15","2025-09-22","2025-09-29","2025-10-06","2025-10-13","2025-10-20","2025-10-27","2025-11-03","2025-11-10","2025-11-17","2025-11-24","2025-12-01","2025-12-08","2025-12-15","2025-12-22","2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07","2026-09-14","2026-09-21","2026-09-28","2026-10-05","2026-10-12","2026-10-19","2026-10-26","2026-11-02"],"series":[{"key":"train_hours","label":"Training hours","group":"training","unit":"hours per week","short_unit":"h/wk","better":null,"dec":1,"step":false,"values":[2.80508,5.759015,5.260887,2.082989,5.909693,5.444681,3.343959,19.782756,1.18216,2.402559,6.095181,3.123702,5.662089,3.521419,5.434286,5.076092,3.928395,3.76179,4.093185,3.231544,4.080641,3.814219,4.590057,5.676582,5.52617,7.336948,2.53697,4.991482,3.245227,5.780979,3.905761,3.833114,6.988119,7.166733,2.535742,3.530368,6.011724,6.725823,3.017265,5.841417,4.283716,1.903647,4.408364,5.598798,5.964033,4.018084,4.01888,4.091639,1.670506,3.144788,1.365218,2.434048,2.690617,4.231133,4.618749,4.47099,4.001639,1.823853,3.693404,2.894031,3.10011,2.779291,4.360411,6.913251,7.61394,7.920803,5.960312,9.016643,7.925249,5.93301,8.805459,7.004302,6.644758,6.281316,7.17197,7.125117,7.983025,4.438244,7.484554,5.213047,5.364571,4.388634,7.327241]},{"key":"train_load","label":"Training load","group":"training","unit":"Garmin load units per week","short_unit":"load/wk","better":null,"dec":0,"step":false,"values":[204.366653,250.881897,414.546051,290.836136,489.917496,470.18631,357.911667,475.461594,331.107193,350.532852,539.59584,421.038055,737.856155,206.987076,379.58519,592.099442,421.485504,477.287247,413.372162,387.865646,325.634323,399.906082,437.363434,394.017838,414.517654,702.233749,160.390808,103.979126,418.332199,488.462555,374.790894,121.723694,261.210068,301.17392,237.5495,385.812973,408.492859,469.467941,202.661438,226.067749,269.709534,79.638504,289.821487,274.28479,370.262222,166.725174,156.879776,254.318115,136.26004,158.872101,52.426682,219.575775,271.243469,335.269257,436.586197,265.698151,272.807846,230.855362,332.269333,188.093109,298.05101,108.430008,330.971344,648.776901,634.168976,385.390656,391.87851,609.696594,544.656006,343.284058,452.57814,679.350342,229.859695,425.344849,432.561874,336.613525,449.14473,231.072433,557.264877,336.524307,324.167511,300.580719,497.161957]},{"key":"sessions_ge10min","label":"Sessions ≥10 min","group":"training","unit":"sessions of 10+ minutes per week","short_unit":"per wk","better":null,"dec":0,"step":false,"values":[5.0,5.0,6.0,3.0,8.0,7.0,5.0,9.0,2.0,4.0,8.0,5.0,8.0,5.0,7.0,9.0,5.0,5.0,5.0,4.0,7.0,4.0,6.0,7.0,7.0,14.0,5.0,8.0,5.0,8.0,4.0,8.0,12.0,16.0,6.0,6.0,7.0,10.0,5.0,6.0,8.0,3.0,9.0,9.0,8.0,6.0,5.0,8.0,3.0,7.0,2.0,4.0,3.0,9.0,8.0,8.0,6.0,3.0,5.0,5.0,5.0,4.0,6.0,12.0,12.0,9.0,10.0,14.0,9.0,7.0,12.0,10.0,8.0,10.0,7.0,12.0,12.0,6.0,11.0,6.0,8.0,7.0,12.0]},{"key":"sessions","label":"All sessions","group":"training","unit":"all sessions per week (includes very short ones)","short_unit":"per wk","better":null,"dec":0,"step":false,"values":[6.0,5.0,7.0,5.0,9.0,7.0,5.0,9.0,2.0,5.0,9.0,7.0,9.0,5.0,7.0,9.0,5.0,5.0,5.0,4.0,7.0,4.0,6.0,7.0,7.0,15.0,7.0,10.0,9.0,11.0,10.0,15.0,19.0,18.0,9.0,7.0,8.0,12.0,5.0,6.0,10.0,3.0,9.0,10.0,8.0,8.0,5.0,9.0,6.0,7.0,5.0,11.0,14.0,22.0,21.0,15.0,11.0,3.0,6.0,5.0,10.0,4.0,14.0,20.0,19.0,15.0,10.0,24.0,20.0,13.0,24.0,14.0,19.0,19.0,22.0,20.0,21.0,11.0,18.0,13.0,8.0,12.0,23.0]},{"key":"vo2max","label":"VO2max","group":"training","unit":"ml/kg/min, whole-number estimate","short_unit":"ml/kg/min","better":null,"dec":0,"step":true,"values":[43.0,42.0,42.0,42.0,42.0,42.0,41.0,41.0,42.0,42.0,41.0,41.0,41.0,41.0,41.0,42.0,42.0,42.0,43.0,43.0,43.0,43.0,43.0,43.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,43.0,43.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,44.0,44.0,43.0,44.0,44.0,44.0,44.0,43.0,44.0,44.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,43.0,45.0,45.0,45.0,44.0,44.0,44.0,44.0,44.0,45.0,45.0,45.0,44.0,44.0]},{"key":"sleep_hours","label":"Sleep hours","group":"wellness","unit":"hours asleep per night, weekly mean","short_unit":"h","better":"up","dec":1,"step":false,"values":[7.866667,6.780556,7.619444,6.814286,7.311905,6.916667,6.180952,7.897222,7.044444,6.635714,7.159524,5.866667,7.341667,7.504762,6.333333,6.990476,7.602778,6.814286,7.383333,7.219048,6.963889,6.880952,6.62381,6.616667,6.947619,6.283333,6.833333,6.158333,6.42,6.342857,7.219048,6.914286,7.258333,7.419048,6.152778,6.264286,6.141667,7.354762,6.769444,7.083333,7.27619,5.541667,6.247619,7.67381,6.778571,7.459524,6.072222,6.514286,6.504762,6.922222,6.208333,6.413889,6.609524,7.402778,5.775,6.930556,5.769048,6.711111,6.925,6.97381,7.657143,6.95,7.033333,6.547619,6.105556,5.586111,6.397222,7.202778,6.463889,7.192857,5.654762,6.328571,6.695238,4.9,5.795238,6.55,6.035714,6.686667,5.938889,5.5,5.407143,5.985714,5.755556]},{"key":"sleep_score","label":"Sleep score","group":"wellness","unit":"Garmin score 0–100, weekly mean","short_unit":"score","better":"up","dec":1,"step":false,"values":[69.571429,67.428571,75.5,73.0,80.142857,75.428571,63.857143,78.0,73.714286,71.0,75.285714,62.142857,73.0,74.571429,71.0,77.142857,73.0,80.0,81.571429,79.285714,77.333333,77.857143,75.571429,73.571429,79.285714,74.857143,65.0,64.857143,61.285714,65.571429,74.571429,73.857143,75.285714,82.285714,64.285714,72.714286,52.333333,69.0,77.333333,66.0,71.285714,63.5,72.714286,84.714286,79.285714,81.0,69.285714,74.285714,74.714286,79.833333,69.428571,63.714286,73.714286,84.0,66.666667,68.714286,69.285714,69.833333,72.0,73.714286,78.571429,62.0,67.833333,75.571429,61.142857,60.428571,74.666667,77.166667,74.142857,79.428571,66.285714,73.428571,78.571429,60.285714,67.571429,67.0,71.571429,68.166667,69.666667,67.714286,66.0,68.142857,63.0]},{"key":"sleep_stress","label":"Sleep stress","group":"wellness","unit":"stress during sleep 0–100, weekly mean","short_unit":"0–100","better":"down","dec":1,"step":false,"values":[23.321429,16.005714,17.683333,22.55,14.474286,13.252857,23.577143,14.695,11.267143,14.537143,18.788571,20.368571,21.325715,14.67,21.141429,16.482857,21.175714,13.281429,13.76,16.677143,13.521667,17.327143,15.437143,12.495714,14.17,13.115714,21.958571,24.108571,28.188571,21.327143,17.265714,18.844286,16.738571,12.715714,18.355714,17.342857,29.283333,22.252857,12.275,23.747143,21.722857,20.666666,14.491429,16.335714,12.738571,16.19,12.714286,14.548572,12.535714,11.808333,17.794286,18.954286,15.692857,11.898333,19.118333,18.222857,18.268571,22.72,19.065714,20.207143,19.098571,20.337143,18.286667,14.444286,20.837143,14.007143,17.346667,18.533333,14.202857,12.41,11.212857,12.455714,12.655714,16.645714,18.561429,16.901429,15.665714,15.296667,19.691667,14.805714,16.398571,17.547143,18.018571]},{"key":"stress_avg","label":"Daily stress","group":"wellness","unit":"Garmin all-day stress 0–100, weekly mean","short_unit":"0–100","better":"down","dec":1,"step":false,"values":[35.428571,33.571429,34.714286,36.142857,29.428571,29.142857,37.714286,25.857143,26.857143,26.0,31.857143,35.428571,32.571429,29.714286,32.428571,31.571429,33.857143,28.571429,29.0,30.428571,31.285714,33.428571,31.857143,25.0,28.142857,29.0,36.428571,38.142857,39.142857,36.428571,32.285714,30.428571,32.857143,29.428571,38.714286,36.142857,41.0,38.714286,34.285714,38.571429,37.571429,39.571429,32.285714,31.142857,30.0,29.857143,30.571429,30.571429,30.714286,31.714286,35.428571,36.0,35.0,32.714286,33.285714,34.714286,36.428571,37.714286,36.571429,36.142857,34.714286,34.0,36.142857,31.142857,33.285714,30.142857,32.571429,33.0,29.428571,27.714286,28.428571,29.0,29.714286,33.428571,34.857143,36.142857,33.428571,33.142857,35.714286,33.0,32.285714,35.571429,33.857143]},{"key":"rhr","label":"Resting heart rate","group":"wellness","unit":"beats per minute, weekly mean","short_unit":"bpm","better":"down","dec":1,"step":false,"values":[60.285714,59.142857,60.714286,60.142857,59.0,57.428571,57.857143,59.428571,56.857143,56.0,57.857143,60.285714,59.142857,58.285714,54.571429,56.0,56.857143,54.857143,52.857143,53.285714,53.428571,55.0,55.857143,53.428571,51.714286,50.142857,53.285714,57.428571,59.428571,59.714286,58.714286,56.285714,56.714286,56.285714,55.0,56.0,59.142857,59.571429,57.714286,58.714286,59.142857,59.857143,58.428571,57.142857,55.571429,55.571429,54.857143,56.0,54.285714,55.142857,56.0,56.857143,56.571429,56.428571,54.714286,54.714286,56.857143,56.857143,60.285714,56.714286,58.285714,60.142857,60.714286,61.571429,58.571429,56.857143,57.428571,59.571429,58.142857,55.285714,54.857143,54.0,53.285714,53.428571,57.0,58.857143,57.0,55.714286,58.285714,56.285714,54.285714,56.857143,59.428571]},{"key":"hrv_reliable","label":"HRV","group":"wellness","unit":"overnight HRV in ms, weekly mean","short_unit":"ms","better":"up","dec":1,"step":false,"values":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,65.428571,53.0,51.714286,50.0,55.857143,51.571429,57.0,64.714286,61.428571,55.0,44.333333,50.571429,63.666667,49.571429,50.428571,52.833333,58.0,57.428571,63.428571,61.857143,63.714286,62.285714,64.142857,65.5,56.0,54.285714,54.857143,66.0,56.833333,59.833333,57.571429,46.166667,55.285714,56.0,51.571429,49.333333,47.666667,54.428571,48.428571,58.285714,54.166667,50.666667,58.0,60.571429,63.0,63.285714,67.428571,64.142857,52.571429,54.0,56.0,60.0,52.333333,57.428571,54.571429,51.571429,51.142857]},{"key":"bb_high","label":"Body Battery high","group":"wellness","unit":"daily peak 0–100, weekly mean","short_unit":"0–100","better":"up","dec":1,"step":false,"values":[71.571429,66.714286,69.0,72.142857,88.857143,90.857143,64.285714,79.428571,86.714286,85.714286,77.0,54.571429,73.571429,85.428571,77.857143,78.857143,71.142857,91.285714,90.0,82.714286,85.142857,80.714286,78.142857,93.285714,90.142857,83.714286,66.428571,50.0,49.857143,53.428571,79.714286,73.142857,80.285714,94.0,59.571429,71.714286,34.571429,65.428571,72.571429,55.285714,65.714286,45.285714,73.428571,85.714286,86.571429,87.571429,80.285714,81.142857,84.285714,79.142857,64.714286,57.428571,73.714286,84.285714,80.0,69.714286,62.714286,47.0,64.0,72.0,78.285714,58.857143,51.285714,78.714286,71.142857,72.857143,68.0,70.285714,80.571429,86.428571,82.428571,82.571429,89.857143,69.428571,54.857143,63.0,71.714286,67.571429,53.857143,70.142857,66.285714,61.857143,56.142857]},{"key":"bb_wake","label":"Body Battery at wake","group":"wellness","unit":"at wake-up 0–100, weekly mean","short_unit":"0–100","better":"up","dec":1,"step":false,"values":[70.0,64.857143,73.5,71.714286,88.428571,86.571429,64.0,86.833333,86.428571,85.0,75.142857,53.714286,73.428571,83.0,77.428571,78.857143,70.285714,90.0,89.714286,82.428571,82.333333,80.428571,77.714286,90.285714,89.0,83.142857,65.714286,49.857143,49.714286,52.571429,79.142857,73.0,75.285714,93.857143,59.0,67.714286,33.166667,65.0,81.5,53.571429,65.571429,47.5,73.285714,85.571429,86.142857,87.142857,80.142857,80.285714,81.142857,86.5,64.142857,56.857143,73.285714,88.166667,75.666667,76.0,61.857143,53.166667,63.285714,71.571429,78.285714,53.666667,54.333333,78.714286,64.142857,72.0,74.5,74.666667,80.285714,86.142857,80.142857,81.142857,89.428571,68.285714,54.571429,62.0,70.571429,75.0,56.5,67.714286,65.142857,61.0,54.428571]}],"trends":{"train_hours":{"rho":0.307229,"ci_lo":-0.044451,"ci_hi":0.533385,"n_weeks":83},"train_load":{"rho":-0.045065,"ci_lo":-0.380714,"ci_hi":0.208011,"n_weeks":83},"sessions_ge10min":{"rho":0.349771,"ci_lo":0.042724,"ci_hi":0.519539,"n_weeks":83},"sessions":{"rho":0.592927,"ci_lo":0.30856,"ci_hi":0.726871,"n_weeks":83},"vo2max":{"rho":0.644264,"ci_lo":0.227604,"ci_hi":0.827965,"n_weeks":83},"sleep_hours":{"rho":-0.461079,"ci_lo":-0.620815,"ci_hi":-0.158143,"n_weeks":83},"sleep_score":{"rho":-0.248243,"ci_lo":-0.453104,"ci_hi":0.006549,"n_weeks":83},"sleep_stress":{"rho":-0.100353,"ci_lo":-0.325566,"ci_hi":0.145697,"n_weeks":83},"stress_avg":{"rho":0.130325,"ci_lo":-0.156787,"ci_hi":0.390258,"n_weeks":83},"rhr":{"rho":-0.086957,"ci_lo":-0.403945,"ci_hi":0.297357,"n_weeks":83},"hrv_reliable":{"rho":-0.018379,"ci_lo":-0.319846,"ci_hi":0.359056,"n_weeks":57},"bb_high":{"rho":-0.270189,"ci_lo":-0.486508,"ci_hi":0.008816,"n_weeks":83},"bb_wake":{"rho":-0.249631,"ci_lo":-0.467878,"ci_hi":0.033886,"n_weeks":83}},"stretches":[{"id":1,"start_i":0,"end_i":5,"dir":"improving","n_weeks":6,"exceeds_8":false,"agreement_txt":"86% of 7 measures agree","hours_during_z":-0.176,"hours_before_z":null,"load_during_z":-0.002,"load_before_z":null},{"id":2,"start_i":7,"end_i":12,"dir":"worsening","n_weeks":6,"exceeds_8":false,"agreement_txt":"100% of 7 measures agree","hours_during_z":0.567,"hours_before_z":-0.317,"load_during_z":0.829,"load_before_z":0.329},{"id":3,"start_i":22,"end_i":29,"dir":"worsening","n_weeks":8,"exceeds_8":false,"agreement_txt":"100% of 7 measures agree","hours_during_z":-0.007,"hours_before_z":-0.476,"load_during_z":0.246,"load_before_z":0.19},{"id":4,"start_i":27,"end_i":33,"dir":"improving","n_weeks":7,"exceeds_8":false,"agreement_txt":"100% of 8 measures agree","hours_during_z":0.062,"hours_before_z":0.118,"load_during_z":-0.394,"load_before_z":0.435},{"id":5,"start_i":31,"end_i":37,"dir":"worsening","n_weeks":7,"exceeds_8":false,"agreement_txt":"100% of 8 measures agree","hours_during_z":0.113,"hours_before_z":-0.201,"load_during_z":-0.281,"load_before_z":-0.049},{"id":6,"start_i":39,"end_i":46,"dir":"improving","n_weeks":8,"exceeds_8":false,"agreement_txt":"88% of 8 measures agree","hours_during_z":-0.192,"hours_before_z":-0.063,"load_during_z":-0.845,"load_before_z":0.088},{"id":7,"start_i":46,"end_i":58,"dir":"worsening","n_weeks":13,"exceeds_8":true,"agreement_txt":"88% of 8 measures agree","hours_during_z":-0.7,"hours_before_z":0.008,"load_during_z":-0.77,"load_before_z":-0.532},{"id":8,"start_i":64,"end_i":69,"dir":"improving","n_weeks":6,"exceeds_8":false,"agreement_txt":"100% of 8 measures agree","hours_during_z":0.981,"hours_before_z":-0.279,"load_during_z":0.89,"load_before_z":-0.048},{"id":9,"start_i":69,"end_i":76,"dir":"worsening","n_weeks":8,"exceeds_8":false,"agreement_txt":"100% of 8 measures agree","hours_during_z":0.869,"hours_before_z":1.107,"load_during_z":0.44,"load_before_z":0.877}],"stands":["Sleep: average sleep fell from 7.2 hours a night in the first 8 weeks to 6.0 in the last 8 weeks, a clear downward drift over the whole period.","Training hours were about the same at the start and end (6.3 vs 6.2 hours a week), with a bump to 7.1 and 7.7 hours a week in July and August 2026.","Wellness measures rose and fell together in 9 multi-week stretches (shaded). Several of these measures overlap heavily, so this is closer to one or two signals than eight."],"months":[{"id":"2025-04","label":"Apr 2025","short":"Apr","yr":"25","partial":true,"days":26,"start":"2025-04-01","end":"2025-04-30"},{"id":"2025-05","label":"May 2025","short":"May","yr":"25","partial":false,"days":31,"start":"2025-05-01","end":"2025-05-31"},{"id":"2025-06","label":"Jun 2025","short":"Jun","yr":"25","partial":false,"days":30,"start":"2025-06-01","end":"2025-06-30"},{"id":"2025-07","label":"Jul 2025","short":"Jul","yr":"25","partial":false,"days":31,"start":"2025-07-01","end":"2025-07-31"},{"id":"2025-08","label":"Aug 2025","short":"Aug","yr":"25","partial":false,"days":31,"start":"2025-08-01","end":"2025-08-31"},{"id":"2025-09","label":"Sep 2025","short":"Sep","yr":"25","partial":false,"days":30,"start":"2025-09-01","end":"2025-09-30"},{"id":"2025-10","label":"Oct 2025","short":"Oct","yr":"25","partial":false,"days":31,"start":"2025-10-01","end":"2025-10-31"},{"id":"2025-11","label":"Nov 2025","short":"Nov","yr":"25","partial":false,"days":30,"start":"2025-11-01","end":"2025-11-30"},{"id":"2025-12","label":"Dec 2025","short":"Dec","yr":"25","partial":false,"days":31,"start":"2025-12-01","end":"2025-12-31"},{"id":"2026-01","label":"Jan 2026","short":"Jan","yr":"26","partial":false,"days":31,"start":"2026-01-01","end":"2026-01-31"},{"id":"2026-02","label":"Feb 2026","short":"Feb","yr":"26","partial":false,"days":28,"start":"2026-02-01","end":"2026-02-28"},{"id":"2026-03","label":"Mar 2026","short":"Mar","yr":"26","partial":false,"days":31,"start":"2026-03-01","end":"2026-03-31"},{"id":"2026-04","label":"Apr 2026","short":"Apr","yr":"26","partial":false,"days":30,"start":"2026-04-01","end":"2026-04-30"},{"id":"2026-05","label":"May 2026","short":"May","yr":"26","partial":false,"days":31,"start":"2026-05-01","end":"2026-05-31"},{"id":"2026-06","label":"Jun 2026","short":"Jun","yr":"26","partial":false,"days":30,"start":"2026-06-01","end":"2026-06-30"},{"id":"2026-07","label":"Jul 2026","short":"Jul","yr":"26","partial":false,"days":31,"start":"2026-07-01","end":"2026-07-31"},{"id":"2026-08","label":"Aug 2026","short":"Aug","yr":"26","partial":false,"days":31,"start":"2026-08-01","end":"2026-08-31"},{"id":"2026-09","label":"Sep 2026","short":"Sep","yr":"26","partial":false,"days":30,"start":"2026-09-01","end":"2026-09-30"},{"id":"2026-10","label":"Oct 2026","short":"Oct","yr":"26","partial":false,"days":31,"start":"2026-10-01","end":"2026-10-31"},{"id":"2026-11","label":"Nov 2026","short":"Nov","yr":"26","partial":true,"days":12,"start":"2026-11-01","end":"2026-11-30"}],"mseries":{"train_hours":{"mean":[4.197453,7.955656,3.152341,4.782839,3.816551,4.967089,4.309758,5.837713,4.706372,3.894881,4.783267,2.536058,3.711244,3.303029,4.55614,7.092704,7.692182,6.777632,5.730694,6.441693],"sd":[1.805973,7.524895,2.117867,0.910811,0.403753,1.324223,1.504233,1.853805,1.88045,1.631461,1.028694,1.109133,0.889298,0.972285,2.204119,1.272716,1.12015,1.545262,1.319529,null],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-0.495182,1.88867,-1.158102,-0.123868,-0.73679,-0.006997,-0.423946,0.545245,-0.172371,-0.687105,-0.123596,-1.549015,-0.803587,-1.06252,-0.267664,1.341294,1.721547,1.141442,0.477363,0.928354],"basis":"weekly","mu":4.978119,"sdm":1.576526,"n_full":18},"train_load":{"mean":[290.439955,424.559129,391.1422,472.959283,409.520098,425.532032,325.726988,306.107218,368.342012,211.399489,237.011982,145.572829,332.647208,249.711281,374.072761,459.836136,465.60093,384.83948,383.763005,474.124354],"sd":[90.139918,60.879143,167.60804,158.150318,62.783502,131.112192,189.057033,106.30891,115.007454,94.920599,100.673154,78.246426,79.465011,61.490144,232.816156,112.077599,165.986546,100.596882,119.355389,null],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-0.682035,0.761753,0.402021,1.282779,0.599859,0.772227,-0.302172,-0.513378,0.156578,-1.532904,-1.257186,-2.241525,-0.227676,-1.120478,0.218269,1.141509,1.203567,0.334172,0.322584,1.295321],"basis":"weekly","mu":353.796892,"sdm":92.893911,"n_full":18},"sessions_ge10min":{"mean":[5.115385,6.774194,4.666667,7.0,5.193548,6.066667,7.903226,10.033333,7.225806,6.096774,7.0,4.967742,6.3,5.193548,7.0,10.16129,9.935484,10.033333,7.903226,10.5],"sd":[1.258306,1.707825,2.607681,1.914854,1.258306,3.781534,1.732051,5.163978,1.923538,2.645751,1.825742,2.588436,2.708013,1.258306,3.898718,2.380476,1.949359,3.201562,2.160247,null],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-1.140448,-0.229425,-1.386886,-0.105412,-1.097521,-0.618001,0.390643,1.560505,0.018602,-0.601466,-0.105412,-1.221534,-0.489854,-1.097521,-0.105412,1.630779,1.506766,1.560505,0.390643,1.8168],"basis":"weekly","mu":7.191935,"sdm":1.82082,"n_full":18},"sessions":{"mean":[5.923077,7.225806,5.6,7.225806,5.193548,6.066667,10.612903,15.166667,8.806452,6.548387,7.75,6.774194,17.733333,6.774194,12.366667,16.709677,18.516129,19.366667,13.096774,19.833333],"sd":[0.957427,1.914854,2.966479,1.914854,1.258306,4.207137,1.707825,4.041452,2.588436,3.162278,2.061553,2.408319,4.082483,3.40343,6.618157,6.075909,4.438468,5.066228,4.112988,null],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-0.957738,-0.693271,-1.023326,-0.693271,-1.105839,-0.928588,-0.005657,0.918801,-0.372385,-0.830794,-0.586855,-0.784953,1.43986,-0.784953,0.350374,1.232047,1.598775,1.771442,0.498593,1.86618],"basis":"weekly","mu":10.640771,"sdm":4.925871,"n_full":18},"vo2max":{"mean":[42.36,41.677419,41.433333,41.258065,42.645161,43.266667,44.0,44.0,43.419355,44.0,43.5,43.0,43.466667,43.774194,43.533333,43.0,44.064516,44.0,44.612903,44.0],"sd":[0.489898,0.475191,0.504007,0.444803,0.486373,0.449776,0.0,0.0,0.50161,0.0,0.509175,0.0,0.507416,0.425024,0.507416,0.0,0.853834,0.0,0.495138,0.0],"n":[25,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-0.941042,-1.656002,-1.911667,-2.09525,-0.642353,0.008635,0.776755,0.776755,0.168566,0.776755,0.253037,-0.270682,0.218122,0.540237,0.287951,-0.270682,0.844332,0.776755,1.418733,0.776755],"basis":"daily","mu":43.258423,"sdm":0.954711,"n_full":18},"sleep_hours":{"mean":[7.47803,6.977586,6.791667,7.009195,7.167222,6.72069,6.479012,7.099425,6.592593,6.583333,7.032716,6.483929,6.488095,6.734524,7.002667,6.392593,6.356989,6.014881,5.724713,5.783333],"sd":[1.448822,1.198853,1.357266,1.224028,1.157331,0.820359,1.676061,1.393811,1.850279,1.379554,0.968737,1.218931,1.43731,1.268776,1.318175,1.274339,1.448938,1.417682,1.183816,0.821358],"n":[22,29,28,29,30,29,27,29,27,28,27,28,28,28,25,27,31,28,29,10],"z":[2.16139,0.8593,0.375561,0.941543,1.352708,0.190888,-0.437925,1.176309,-0.142404,-0.166495,1.00274,-0.425133,-0.414292,0.226883,0.924556,-0.662778,-0.755413,-1.645534,-2.400514,-2.247991],"basis":"daily","mu":6.647324,"sdm":0.384339,"n_full":18},"sleep_score":{"mean":[72.75,72.9,71.2,72.580645,80.066667,76.533333,66.064516,75.433333,66.4,69.137931,78.678571,72.766667,72.964286,70.8,69.241379,70.413793,73.709677,67.5,67.724138,65.636364],"sd":[18.664661,14.953606,17.388859,17.579864,9.804761,9.926396,16.952749,15.230829,18.618863,16.297949,9.428301,15.564512,13.533175,12.341128,20.339362,13.896344,11.340763,14.299144,11.637061,12.948148],"n":[24,30,30,31,30,30,31,30,30,29,28,30,28,30,29,29,31,30,29,11],"z":[0.213319,0.250756,-0.173524,0.171052,2.039387,1.15755,-1.45522,0.883016,-1.371491,-0.688168,1.692951,0.217479,0.2668,-0.273355,-0.66235,-0.369743,0.452832,-1.096957,-1.041017,-1.562076],"basis":"daily","mu":71.895274,"sdm":4.006789,"n_full":18},"sleep_stress":{"mean":[17.944583,18.248667,16.108,19.483548,14.456667,14.458,22.257742,17.070667,20.936,19.212069,14.597857,14.411,15.987143,20.365,18.632069,16.714483,11.926452,16.905667,16.895517,17.761818],"sd":[9.327696,11.579276,5.498398,11.276587,6.441491,4.906906,11.992257,6.368009,7.921828,9.147199,5.371944,4.745138,7.146057,5.751582,6.209576,5.346347,5.001076,5.151958,3.747912,2.258614],"n":[24,30,30,31,30,30,31,30,30,29,28,30,28,30,29,29,31,30,29,11],"z":[0.296791,0.410107,-0.387605,0.870282,-1.002969,-1.002473,1.904076,-0.028871,1.411533,0.769116,-0.950355,-1.019987,-0.432642,1.198752,0.552981,-0.161602,-1.945846,-0.090357,-0.09414,0.228685],"basis":"daily","mu":17.148141,"sdm":2.683506,"n_full":18},"stress_avg":{"mean":[33.653846,32.032258,30.066667,32.193548,29.83871,29.4,36.419355,31.566667,38.548387,36.451613,30.607143,32.322581,33.766667,36.806452,33.8,31.903226,28.580645,34.633333,34.193548,32.0],"sd":[5.747642,9.152354,5.723113,6.457137,4.605046,4.383354,6.617019,5.042463,5.252547,5.795623,2.484609,6.294903,4.014485,4.819539,4.634206,4.563294,4.080639,4.874164,4.749873,5.443929],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[0.247991,-0.324747,-1.018987,-0.26778,-1.0995,-1.254451,1.224759,-0.489192,1.976725,1.236152,-0.828092,-0.222206,0.287839,1.36148,0.299612,-0.370321,-1.543844,0.593943,0.438612,-0.336141],"basis":"daily","mu":32.951711,"sdm":2.831288,"n_full":18},"rhr":{"mean":[60.192308,58.580645,57.866667,56.83871,53.967742,53.7,56.129032,57.233333,57.580645,58.774194,55.892857,55.387097,55.9,57.451613,60.1,58.129032,54.483871,56.566667,56.322581,59.166667],"sd":[0.849434,1.285151,1.795268,1.845658,1.580799,2.053592,3.565968,1.568732,2.277048,1.203043,1.13331,0.919327,1.241523,1.804415,1.539144,1.231312,1.15097,2.07918,1.758543,0.57735],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[2.040416,1.0942,0.675019,0.071499,-1.614062,-1.771255,-0.345156,0.303185,0.507094,1.207833,-0.483816,-0.780751,-0.479623,0.431338,1.986222,0.829055,-1.31104,-0.088219,-0.231523,1.438256],"basis":"daily","mu":56.716927,"sdm":1.703271,"n_full":18},"hrv_reliable":{"mean":[null,null,null,null,null,null,55.769231,56.5,53.533333,54.310345,61.571429,61.466667,58.357143,54.172414,50.928571,53.724138,63.516129,56.533333,55.068966,51.909091],"sd":[null,null,null,null,null,null,13.700533,9.427582,9.705076,8.848339,7.390828,8.40662,9.043984,7.672162,6.632851,7.501888,8.531787,7.637175,6.397159,3.961175],"n":[0,0,0,0,0,0,26,30,30,29,28,30,28,29,28,29,31,30,29,11],"z":[null,null,null,null,null,null,-0.217919,-0.019843,-0.823961,-0.613351,1.354772,1.326376,0.483537,-0.650737,-1.529984,-0.772243,1.881885,-0.010808,-0.407726,-1.264213],"basis":"daily","mu":56.573208,"sdm":3.689344,"n_full":13},"bb_high":{"mean":[72.615385,77.774194,77.033333,76.709677,86.258065,85.966667,59.83871,79.2,59.354839,60.967742,84.928571,75.096774,75.866667,61.774194,67.9,70.806452,85.387097,66.066667,62.806452,60.75],"sd":[23.294767,22.156579,22.082109,22.743781,13.901961,11.223385,23.668681,20.887878,24.153051,22.932486,13.938831,21.553584,17.506124,20.300591,22.725271,18.241746,14.433012,19.388822,18.436231,12.410589],"n":[26,31,30,31,31,30,31,30,31,31,28,31,30,31,30,31,31,30,31,12],"z":[-0.038663,0.500471,0.423045,0.389221,1.387098,1.356645,-1.37392,0.649478,-1.424489,-1.255928,1.248157,0.220661,0.30112,-1.171648,-0.531456,-0.22771,1.296076,-0.723053,-1.063769,-1.278684],"basis":"daily","mu":72.985339,"sdm":9.568698,"n_full":18},"bb_wake":{"mean":[73.291667,78.0,76.133333,75.83871,85.3,84.833333,59.290323,77.833333,58.633333,63.034483,84.678571,75.333333,75.071429,64.103448,66.714286,72.827586,84.354839,65.133333,64.137931,58.090909],"sd":[25.202621,22.018801,22.806129,23.410961,15.170639,11.72702,23.989155,21.687567,25.038568,21.821488,13.93119,21.042377,19.140666,17.458819,24.966432,16.098068,15.317851,19.354645,15.329067,13.18677],"n":[24,30,30,31,30,30,31,30,30,29,28,30,28,29,28,29,31,30,29,11],"z":[0.049231,0.570871,0.364062,0.33142,1.379646,1.327943,-1.501992,0.552406,-1.574781,-1.087173,1.310797,0.275429,0.246412,-0.968741,-0.679484,-0.002185,1.27493,-0.854639,-0.964921,-1.634876],"basis":"daily","mu":72.847311,"sdm":9.026005,"n_full":18}},"chg":{"train_hours":[null,{"c":3.758203,"p":89.535326,"d":"up","wb":null},{"c":-4.803315,"p":-60.3761,"d":"down","wb":null},{"c":1.630498,"p":51.723394,"d":"up","wb":null},{"c":-0.966288,"p":-20.203238,"d":"down","wb":null},{"c":1.150539,"p":30.146031,"d":"up","wb":null},{"c":-0.657331,"p":-13.233731,"d":"down","wb":null},{"c":1.527955,"p":35.453377,"d":"up","wb":null},{"c":-1.13134,"p":-19.379854,"d":"down","wb":null},{"c":-0.811491,"p":-17.242397,"d":"down","wb":null},{"c":0.888386,"p":22.809067,"d":"up","wb":null},{"c":-2.247209,"p":-46.980632,"d":"down","wb":null},{"c":1.175186,"p":46.33908,"d":"up","wb":null},{"c":-0.408215,"p":-10.99942,"d":"down","wb":null},{"c":1.253111,"p":37.938251,"d":"up","wb":null},{"c":2.536564,"p":55.673535,"d":"up","wb":null},{"c":0.599478,"p":8.452037,"d":"up","wb":null},{"c":-0.91455,"p":-11.889341,"d":"down","wb":null},{"c":-1.046938,"p":-15.446962,"d":"down","wb":null},{"c":0.710999,"p":12.406857,"d":"up","wb":null}],"train_load":[null,{"c":134.119174,"p":46.177935,"d":"up","wb":null},{"c":-33.416929,"p":-7.870972,"d":"down","wb":null},{"c":81.817082,"p":20.917478,"d":"up","wb":null},{"c":-63.439185,"p":-13.413244,"d":"down","wb":null},{"c":16.011934,"p":3.909926,"d":"flat","wb":null},{"c":-99.805044,"p":-23.454179,"d":"down","wb":null},{"c":-19.61977,"p":-6.023379,"d":"flat","wb":null},{"c":62.234795,"p":20.331044,"d":"up","wb":null},{"c":-156.942523,"p":-42.607826,"d":"down","wb":null},{"c":25.612493,"p":12.115683,"d":"up","wb":null},{"c":-91.439153,"p":-38.579971,"d":"down","wb":null},{"c":187.074378,"p":128.509131,"d":"up","wb":null},{"c":-82.935927,"p":-24.932098,"d":"down","wb":null},{"c":124.36148,"p":49.802108,"d":"up","wb":null},{"c":85.763375,"p":22.926923,"d":"up","wb":null},{"c":5.764794,"p":1.253663,"d":"flat","wb":null},{"c":-80.76145,"p":-17.345638,"d":"down","wb":null},{"c":-1.076475,"p":-0.27972,"d":"flat","wb":null},{"c":90.361349,"p":23.546133,"d":"up","wb":null}],"sessions_ge10min":[null,{"c":1.658809,"p":32.427844,"d":"up","wb":null},{"c":-2.107527,"p":-31.111111,"d":"down","wb":null},{"c":2.333333,"p":50.0,"d":"up","wb":null},{"c":-1.806452,"p":-25.806452,"d":"down","wb":null},{"c":0.873118,"p":16.811594,"d":"up","wb":null},{"c":1.836559,"p":30.272953,"d":"up","wb":null},{"c":2.130108,"p":26.952381,"d":"up","wb":null},{"c":-2.807527,"p":-27.981995,"d":"down","wb":null},{"c":-1.129032,"p":-15.625,"d":"down","wb":null},{"c":0.903226,"p":14.814815,"d":"up","wb":null},{"c":-2.032258,"p":-29.032258,"d":"down","wb":null},{"c":1.332258,"p":26.818182,"d":"up","wb":null},{"c":-1.106452,"p":-17.562724,"d":"down","wb":null},{"c":1.806452,"p":34.782609,"d":"up","wb":null},{"c":3.16129,"p":45.16129,"d":"up","wb":null},{"c":-0.225806,"p":-2.222222,"d":"flat","wb":null},{"c":0.097849,"p":0.984848,"d":"flat","wb":null},{"c":-2.130108,"p":-21.230308,"d":"down","wb":null},{"c":2.596774,"p":32.857143,"d":"up","wb":null}],"sessions":[null,{"c":1.30273,"p":21.994135,"d":"up","wb":null},{"c":-1.625806,"p":-22.5,"d":"down","wb":null},{"c":1.625806,"p":29.032258,"d":"up","wb":null},{"c":-2.032258,"p":-28.125,"d":"down","wb":null},{"c":0.873118,"p":16.811594,"d":"flat","wb":null},{"c":4.546237,"p":74.937965,"d":"up","wb":null},{"c":4.553763,"p":42.907801,"d":"up","wb":null},{"c":-6.360215,"p":-41.935484,"d":"down","wb":null},{"c":-2.258065,"p":-25.641026,"d":"down","wb":null},{"c":1.201613,"p":18.349754,"d":"flat","wb":null},{"c":-0.975806,"p":-12.591051,"d":"flat","wb":null},{"c":10.95914,"p":161.777778,"d":"up","wb":null},{"c":-10.95914,"p":-61.79966,"d":"down","wb":null},{"c":5.592473,"p":82.555556,"d":"up","wb":null},{"c":4.343011,"p":35.118685,"d":"up","wb":null},{"c":1.806452,"p":10.810811,"d":"up","wb":null},{"c":0.850538,"p":4.593496,"d":"flat","wb":null},{"c":-6.269892,"p":-32.37466,"d":"down","wb":null},{"c":6.736559,"p":51.436782,"d":"up","wb":null}],"vo2max":[null,{"c":-0.682581,"p":-1.61138,"d":"down","wb":null},{"c":-0.244086,"p":-0.585655,"d":"down","wb":null},{"c":-0.175269,"p":-0.423014,"d":"flat","wb":null},{"c":1.387097,"p":3.362002,"d":"up","wb":null},{"c":0.621505,"p":1.457388,"d":"up","wb":null},{"c":0.733333,"p":1.694915,"d":"up","wb":null},{"c":0.0,"p":0.0,"d":"flat","wb":null},{"c":-0.580645,"p":-1.319648,"d":"down","wb":null},{"c":0.580645,"p":1.337296,"d":"up","wb":null},{"c":-0.5,"p":-1.136364,"d":"down","wb":null},{"c":-0.5,"p":-1.149425,"d":"down","wb":null},{"c":0.466667,"p":1.085271,"d":"up","wb":null},{"c":0.307527,"p":0.7075,"d":"up","wb":null},{"c":-0.24086,"p":-0.550233,"d":"down","wb":null},{"c":-0.533333,"p":-1.225115,"d":"down","wb":null},{"c":1.064516,"p":2.475619,"d":"up","wb":null},{"c":-0.064516,"p":-0.146413,"d":"flat","wb":null},{"c":0.612903,"p":1.392962,"d":"up","wb":null},{"c":-0.612903,"p":-1.373825,"d":"down","wb":null}],"sleep_hours":[null,{"c":-0.500444,"p":-6.692191,"d":"down","wb":"worse"},{"c":-0.18592,"p":-2.664525,"d":"down","wb":"worse"},{"c":0.217529,"p":3.202877,"d":"up","wb":"better"},{"c":0.158027,"p":2.254564,"d":"up","wb":"better"},{"c":-0.446533,"p":-6.230204,"d":"down","wb":"worse"},{"c":-0.241677,"p":-3.596019,"d":"down","wb":"worse"},{"c":0.620413,"p":9.575733,"d":"up","wb":"better"},{"c":-0.506833,"p":-7.139067,"d":"down","wb":"worse"},{"c":-0.009259,"p":-0.140449,"d":"flat","wb":"flat"},{"c":0.449383,"p":6.826067,"d":"up","wb":"better"},{"c":-0.548787,"p":-7.80335,"d":"down","wb":"worse"},{"c":0.004167,"p":0.064261,"d":"flat","wb":"flat"},{"c":0.246429,"p":3.798165,"d":"up","wb":"better"},{"c":0.268143,"p":3.981616,"d":"up","wb":"better"},{"c":-0.610074,"p":-8.712025,"d":"down","wb":"worse"},{"c":-0.035603,"p":-0.556947,"d":"flat","wb":"flat"},{"c":-0.342108,"p":-5.381609,"d":"down","wb":"worse"},{"c":-0.290168,"p":-4.824174,"d":"down","wb":"worse"},{"c":0.058621,"p":1.023994,"d":"flat","wb":"flat"}],"sleep_score":[null,{"c":0.15,"p":0.206186,"d":"flat","wb":"flat"},{"c":-1.7,"p":-2.331962,"d":"down","wb":"worse"},{"c":1.380645,"p":1.939108,"d":"up","wb":"better"},{"c":7.486022,"p":10.314074,"d":"up","wb":"better"},{"c":-3.533333,"p":-4.412989,"d":"down","wb":"worse"},{"c":-10.468817,"p":-13.678768,"d":"down","wb":"worse"},{"c":9.368817,"p":14.181315,"d":"up","wb":"better"},{"c":-9.033333,"p":-11.975254,"d":"down","wb":"worse"},{"c":2.737931,"p":4.12339,"d":"up","wb":"better"},{"c":9.54064,"p":13.79943,"d":"up","wb":"better"},{"c":-5.911905,"p":-7.513996,"d":"down","wb":"worse"},{"c":0.197619,"p":0.271579,"d":"flat","wb":"flat"},{"c":-2.164286,"p":-2.966226,"d":"down","wb":"worse"},{"c":-1.558621,"p":-2.201442,"d":"down","wb":"worse"},{"c":1.172414,"p":1.693227,"d":"up","wb":"better"},{"c":3.295884,"p":4.680737,"d":"up","wb":"better"},{"c":-6.209677,"p":-8.424508,"d":"down","wb":"worse"},{"c":0.224138,"p":0.332056,"d":"flat","wb":"flat"},{"c":-2.087774,"p":-3.082762,"d":"down","wb":"worse"}],"sleep_stress":[null,{"c":0.304083,"p":1.69457,"d":"flat","wb":"flat"},{"c":-2.140667,"p":-11.730538,"d":"down","wb":"better"},{"c":3.375548,"p":20.955726,"d":"up","wb":"worse"},{"c":-5.026882,"p":-25.800648,"d":"down","wb":"better"},{"c":0.001333,"p":0.009222,"d":"flat","wb":"flat"},{"c":7.799742,"p":53.947586,"d":"up","wb":"worse"},{"c":-5.187075,"p":-23.304589,"d":"down","wb":"better"},{"c":3.865333,"p":22.64313,"d":"up","wb":"worse"},{"c":-1.723931,"p":-8.23429,"d":"down","wb":"better"},{"c":-4.614212,"p":-24.017256,"d":"down","wb":"better"},{"c":-0.186857,"p":-1.280031,"d":"flat","wb":"flat"},{"c":1.576143,"p":10.937082,"d":"up","wb":"worse"},{"c":4.377857,"p":27.38361,"d":"up","wb":"worse"},{"c":-1.732931,"p":-8.509359,"d":"down","wb":"better"},{"c":-1.917586,"p":-10.291858,"d":"down","wb":"better"},{"c":-4.788031,"p":-28.646002,"d":"down","wb":"better"},{"c":4.979215,"p":41.749341,"d":"up","wb":"worse"},{"c":-0.010149,"p":-0.060036,"d":"flat","wb":"flat"},{"c":0.866301,"p":5.127401,"d":"up","wb":"worse"}],"stress_avg":[null,{"c":-1.621588,"p":-4.818433,"d":"down","wb":"better"},{"c":-1.965591,"p":-6.136287,"d":"down","wb":"better"},{"c":2.126882,"p":7.073886,"d":"up","wb":"worse"},{"c":-2.354839,"p":-7.314629,"d":"down","wb":"better"},{"c":-0.43871,"p":-1.47027,"d":"flat","wb":"flat"},{"c":7.019355,"p":23.875357,"d":"up","wb":"worse"},{"c":-4.852688,"p":-13.324476,"d":"down","wb":"better"},{"c":6.98172,"p":22.117383,"d":"up","wb":"worse"},{"c":-2.096774,"p":-5.439331,"d":"down","wb":"better"},{"c":-5.84447,"p":-16.033502,"d":"down","wb":"better"},{"c":1.715438,"p":5.604698,"d":"up","wb":"worse"},{"c":1.444086,"p":4.467731,"d":"up","wb":"worse"},{"c":3.039785,"p":9.002325,"d":"up","wb":"worse"},{"c":-3.006452,"p":-8.168273,"d":"down","wb":"better"},{"c":-1.896774,"p":-5.611758,"d":"down","wb":"better"},{"c":-3.322581,"p":-10.41456,"d":"down","wb":"better"},{"c":6.052688,"p":21.177577,"d":"up","wb":"worse"},{"c":-0.439785,"p":-1.269831,"d":"flat","wb":"flat"},{"c":-2.193548,"p":-6.415094,"d":"down","wb":"better"}],"rhr":[null,{"c":-1.611663,"p":-2.677522,"d":"down","wb":"better"},{"c":-0.713978,"p":-1.218796,"d":"down","wb":"better"},{"c":-1.027957,"p":-1.776423,"d":"down","wb":"better"},{"c":-2.870968,"p":-5.051078,"d":"down","wb":"better"},{"c":-0.267742,"p":-0.496115,"d":"flat","wb":"flat"},{"c":2.429032,"p":4.523338,"d":"up","wb":"worse"},{"c":1.104301,"p":1.967433,"d":"up","wb":"worse"},{"c":0.347312,"p":0.606835,"d":"flat","wb":"flat"},{"c":1.193548,"p":2.072829,"d":"up","wb":"worse"},{"c":-2.881336,"p":-4.902384,"d":"down","wb":"better"},{"c":-0.50576,"p":-0.904875,"d":"down","wb":"better"},{"c":0.512903,"p":0.926034,"d":"up","wb":"worse"},{"c":1.551613,"p":2.775694,"d":"up","wb":"worse"},{"c":2.648387,"p":4.60977,"d":"up","wb":"worse"},{"c":-1.970968,"p":-3.27948,"d":"down","wb":"better"},{"c":-3.645161,"p":-6.27081,"d":"down","wb":"better"},{"c":2.082796,"p":3.822775,"d":"up","wb":"worse"},{"c":-0.244086,"p":-0.431502,"d":"flat","wb":"flat"},{"c":2.844086,"p":5.049637,"d":"up","wb":"worse"}],"hrv_reliable":[null,null,null,null,null,null,null,{"c":0.730769,"p":1.310345,"d":"flat","wb":"flat"},{"c":-2.966667,"p":-5.250737,"d":"down","wb":"worse"},{"c":0.777011,"p":1.451454,"d":"flat","wb":"flat"},{"c":7.261084,"p":13.369615,"d":"up","wb":"better"},{"c":-0.104762,"p":-0.170147,"d":"flat","wb":"flat"},{"c":-3.109524,"p":-5.058878,"d":"down","wb":"worse"},{"c":-4.184729,"p":-7.170894,"d":"down","wb":"worse"},{"c":-3.243842,"p":-5.987997,"d":"down","wb":"worse"},{"c":2.795567,"p":5.489191,"d":"up","wb":"better"},{"c":9.791991,"p":18.226428,"d":"up","wb":"better"},{"c":-6.982796,"p":-10.993736,"d":"down","wb":"worse"},{"c":-1.464368,"p":-2.590273,"d":"down","wb":"worse"},{"c":-3.159875,"p":-5.738032,"d":"down","wb":"worse"}],"bb_high":[null,{"c":5.158809,"p":7.104292,"d":"up","wb":"better"},{"c":-0.74086,"p":-0.952578,"d":"flat","wb":"flat"},{"c":-0.323656,"p":-0.42015,"d":"flat","wb":"flat"},{"c":9.548387,"p":12.447435,"d":"up","wb":"better"},{"c":-0.291398,"p":-0.337821,"d":"flat","wb":"flat"},{"c":-26.127957,"p":-30.393126,"d":"down","wb":"worse"},{"c":19.36129,"p":32.355795,"d":"up","wb":"better"},{"c":-19.845161,"p":-25.057022,"d":"down","wb":"worse"},{"c":1.612903,"p":2.717391,"d":"flat","wb":"flat"},{"c":23.960829,"p":39.300831,"d":"up","wb":"better"},{"c":-9.831797,"p":-11.576548,"d":"down","wb":"worse"},{"c":0.769892,"p":1.0252,"d":"flat","wb":"flat"},{"c":-14.092473,"p":-18.575316,"d":"down","wb":"worse"},{"c":6.125806,"p":9.916449,"d":"up","wb":"better"},{"c":2.906452,"p":4.280488,"d":"up","wb":"better"},{"c":14.580645,"p":20.592255,"d":"up","wb":"better"},{"c":-19.32043,"p":-22.626873,"d":"down","wb":"worse"},{"c":-3.260215,"p":-4.934735,"d":"down","wb":"worse"},{"c":-2.056452,"p":-3.274268,"d":"flat","wb":"flat"}],"bb_wake":[null,{"c":4.708333,"p":6.424105,"d":"up","wb":"better"},{"c":-1.866667,"p":-2.393162,"d":"flat","wb":"flat"},{"c":-0.294624,"p":-0.386984,"d":"flat","wb":"flat"},{"c":9.46129,"p":12.475542,"d":"up","wb":"better"},{"c":-0.466667,"p":-0.547089,"d":"flat","wb":"flat"},{"c":-25.543011,"p":-30.109639,"d":"down","wb":"worse"},{"c":18.543011,"p":31.274937,"d":"up","wb":"better"},{"c":-19.2,"p":-24.668094,"d":"down","wb":"worse"},{"c":4.401149,"p":7.506224,"d":"up","wb":"better"},{"c":21.644089,"p":34.336902,"d":"up","wb":"better"},{"c":-9.345238,"p":-11.036131,"d":"down","wb":"worse"},{"c":-0.261905,"p":-0.347661,"d":"flat","wb":"flat"},{"c":-10.96798,"p":-14.610059,"d":"down","wb":"worse"},{"c":2.610837,"p":4.07285,"d":"up","wb":"better"},{"c":6.1133,"p":9.163405,"d":"up","wb":"better"},{"c":11.527253,"p":15.82814,"d":"up","wb":"better"},{"c":-19.221505,"p":-22.786488,"d":"down","wb":"worse"},{"c":-0.995402,"p":-1.528253,"d":"flat","wb":"flat"},{"c":-6.047022,"p":-9.428152,"d":"down","wb":"worse"}]},"mdir":{"2025-05":{"t":"up","nb":4,"nw":1,"nm":7,"w":"better","rel":"together (same sign)","part":true},"2025-06":{"t":"down","nb":3,"nw":2,"nm":7,"w":"mixed","rel":"unclear/mixed","part":false},"2025-07":{"t":"up","nb":3,"nw":2,"nm":7,"w":"mixed","rel":"unclear/mixed","part":false},"2025-08":{"t":"down","nb":7,"nw":0,"nm":7,"w":"better","rel":"opposite","part":false},"2025-09":{"t":"mixed/flat","nb":0,"nw":2,"nm":7,"w":"worse","rel":"unclear/mixed","part":false},"2025-10":{"t":"down","nb":0,"nw":7,"nm":7,"w":"worse","rel":"together (same sign)","part":false},"2025-11":{"t":"mixed/flat","nb":6,"nw":1,"nm":8,"w":"better","rel":"unclear/mixed","part":false},"2025-12":{"t":"mixed/flat","nb":0,"nw":7,"nm":8,"w":"worse","rel":"unclear/mixed","part":false},"2026-01":{"t":"down","nb":4,"nw":1,"nm":8,"w":"better","rel":"opposite","part":false},"2026-02":{"t":"up","nb":8,"nw":0,"nm":8,"w":"better","rel":"together (same sign)","part":false},"2026-03":{"t":"down","nb":1,"nw":5,"nm":8,"w":"worse","rel":"together (same sign)","part":false},"2026-04":{"t":"up","nb":0,"nw":4,"nm":8,"w":"worse","rel":"opposite","part":false},"2026-05":{"t":"down","nb":1,"nw":7,"nm":8,"w":"worse","rel":"together (same sign)","part":false},"2026-06":{"t":"up","nb":5,"nw":3,"nm":8,"w":"better","rel":"together (same sign)","part":false},"2026-07":{"t":"up","nb":7,"nw":1,"nm":8,"w":"better","rel":"together (same sign)","part":false},"2026-08":{"t":"mixed/flat","nb":7,"nw":0,"nm":8,"w":"better","rel":"unclear/mixed","part":false},"2026-09":{"t":"down","nb":0,"nw":8,"nm":8,"w":"worse","rel":"together (same sign)","part":false},"2026-10":{"t":"mixed/flat","nb":0,"nw":3,"nm":8,"w":"worse","rel":"unclear/mixed","part":false},"2026-11":{"t":"up","nb":1,"nw":5,"nm":8,"w":"worse","rel":"opposite","part":true}},"stats":{"same":{"raw":{"sessions_ge10min|sleep_hours":[-0.11717,-0.338628,0.196749,0.552413,83],"sessions_ge10min|sleep_score":[0.072308,-0.14439,0.316179,0.678016,83],"sessions_ge10min|sleep_stress":[-0.178819,-0.395203,0.06292,0.338479,83],"sessions_ge10min|stress_avg":[-0.233336,-0.438605,0.027436,0.154323,83],"sessions_ge10min|rhr":[0.005143,-0.219207,0.275111,0.963196,83],"sessions_ge10min|hrv_reliable":[0.041306,-0.224562,0.377996,0.810997,57],"sessions_ge10min|bb_high":[0.103963,-0.140702,0.340642,0.552413,83],"sessions_ge10min|bb_wake":[0.12016,-0.112606,0.357109,0.552413,83],"train_hours|sleep_hours":[-0.119287,-0.361557,0.216324,0.552413,83],"train_hours|sleep_score":[0.037482,-0.195385,0.30217,0.810997,83],"train_hours|sleep_stress":[-0.186411,-0.442815,0.112519,0.325458,83],"train_hours|stress_avg":[-0.284176,-0.516379,-0.008722,0.098312,83],"train_hours|rhr":[0.059589,-0.181302,0.305469,0.702301,83],"train_hours|hrv_reliable":[-0.050372,-0.316816,0.317155,0.810997,57],"train_hours|bb_high":[0.101226,-0.139374,0.349864,0.552413,83],"train_hours|bb_wake":[0.109897,-0.130121,0.365693,0.552413,83],"train_load|sleep_hours":[-0.079594,-0.262877,0.167104,0.660086,83],"train_load|sleep_score":[0.093268,-0.117009,0.310004,0.584234,83],"train_load|sleep_stress":[-0.069959,-0.303304,0.234947,0.678016,83],"train_load|stress_avg":[-0.265279,-0.468772,0.025268,0.098312,83],"train_load|rhr":[0.106354,-0.127197,0.375424,0.552413,83],"train_load|hrv_reliable":[-0.20366,-0.464027,0.122432,0.374211,57],"train_load|bb_high":[0.146251,-0.105958,0.376922,0.498843,83],"train_load|bb_wake":[0.135705,-0.120664,0.365666,0.544583,83],"vo2max|sleep_hours":[-0.296239,-0.493082,0.00328,0.098312,83],"vo2max|sleep_score":[-0.22349,-0.403478,-0.008153,0.169027,83],"vo2max|sleep_stress":[0.021283,-0.237722,0.272045,0.875915,83],"vo2max|stress_avg":[0.252449,-0.001472,0.475947,0.113648,83],"vo2max|rhr":[-0.110893,-0.385087,0.267714,0.552413,83],"vo2max|hrv_reliable":[-0.07298,-0.393919,0.266492,0.702301,57],"vo2max|bb_high":[-0.274971,-0.475796,-0.029204,0.098312,83],"vo2max|bb_wake":[-0.265853,-0.459077,-0.0337,0.098312,83]},"lin":{"sessions_ge10min|sleep_hours":[0.032513,-0.204472,0.285804,0.905701,83],"sessions_ge10min|sleep_score":[0.128899,-0.054123,0.333564,0.515744,83],"sessions_ge10min|sleep_stress":[-0.125603,-0.367307,0.123196,0.515744,83],"sessions_ge10min|stress_avg":[-0.256349,-0.448543,-0.015087,0.23357,83],"sessions_ge10min|rhr":[0.082805,-0.153849,0.323247,0.665846,83],"sessions_ge10min|hrv_reliable":[0.023853,-0.25312,0.353056,0.905701,57],"sessions_ge10min|bb_high":[0.191323,-0.027828,0.384731,0.386496,83],"sessions_ge10min|bb_wake":[0.190483,-0.02759,0.390527,0.386496,83],"train_hours|sleep_hours":[0.014189,-0.208847,0.288612,0.905701,83],"train_hours|sleep_score":[0.115486,-0.109036,0.339379,0.56188,83],"train_hours|sleep_stress":[-0.165274,-0.420213,0.128883,0.443563,83],"train_hours|stress_avg":[-0.339071,-0.55256,-0.077296,0.054866,83],"train_hours|rhr":[0.08608,-0.151705,0.329854,0.665846,83],"train_hours|hrv_reliable":[-0.048418,-0.32543,0.302808,0.886887,57],"train_hours|bb_high":[0.221485,-8.5e-05,0.435514,0.353514,83],"train_hours|bb_wake":[0.203056,-0.030506,0.424422,0.386496,83],"train_load|sleep_hours":[-0.133328,-0.301962,0.078386,0.515744,83],"train_load|sleep_score":[0.085072,-0.122224,0.27853,0.665846,83],"train_load|sleep_stress":[-0.078355,-0.321803,0.218783,0.669726,83],"train_load|stress_avg":[-0.251354,-0.455698,0.041143,0.23357,83],"train_load|rhr":[0.097729,-0.147867,0.372342,0.665846,83],"train_load|hrv_reliable":[-0.1986,-0.460377,0.129212,0.443563,57],"train_load|bb_high":[0.154653,-0.118408,0.379169,0.473345,83],"train_load|bb_wake":[0.138008,-0.125195,0.366697,0.515744,83],"vo2max|sleep_hours":[-0.013203,-0.254087,0.20294,0.905701,83],"vo2max|sleep_score":[-0.022522,-0.280969,0.246716,0.905701,83],"vo2max|sleep_stress":[0.043239,-0.234644,0.294251,0.886887,83],"vo2max|stress_avg":[0.170879,-0.111297,0.420087,0.443563,83],"vo2max|rhr":[-0.128563,-0.437108,0.199785,0.515744,83],"vo2max|hrv_reliable":[-0.028066,-0.361859,0.228846,0.905701,57],"vo2max|bb_high":[-0.06679,-0.328944,0.210183,0.731407,83],"vo2max|bb_wake":[-0.082616,-0.329054,0.182879,0.665846,83]}},"next":{"raw":{"sessions_ge10min|sleep_hours":[-0.236001,-0.423923,-0.002503,0.099573,82],"sessions_ge10min|sleep_score":[-0.130998,-0.344444,0.096989,0.405492,82],"sessions_ge10min|sleep_stress":[-0.100425,-0.331887,0.119504,0.562811,82],"sessions_ge10min|stress_avg":[-0.039679,-0.251303,0.177417,0.798225,82],"sessions_ge10min|rhr":[-0.148568,-0.376881,0.113595,0.365659,82],"sessions_ge10min|hrv_reliable":[0.327434,0.019068,0.581389,0.059014,57],"sessions_ge10min|bb_high":[0.023719,-0.1796,0.232901,0.887979,82],"sessions_ge10min|bb_wake":[0.016892,-0.191373,0.230394,0.908668,82],"train_hours|sleep_hours":[-0.169373,-0.389921,0.053316,0.315589,82],"train_hours|sleep_score":[-0.06901,-0.269568,0.123397,0.675144,82],"train_hours|sleep_stress":[-0.189691,-0.41863,0.029267,0.234247,82],"train_hours|stress_avg":[-0.150578,-0.389611,0.078329,0.365659,82],"train_hours|rhr":[-0.132872,-0.36965,0.101837,0.405492,82],"train_hours|hrv_reliable":[0.281,-0.02699,0.550034,0.099573,57],"train_hours|bb_high":[0.080204,-0.134125,0.309635,0.631757,82],"train_hours|bb_wake":[0.101494,-0.115964,0.318793,0.562811,82],"train_load|sleep_hours":[0.053635,-0.17119,0.269149,0.722561,82],"train_load|sleep_score":[0.065331,-0.154683,0.268069,0.675144,82],"train_load|sleep_stress":[-0.160066,-0.398147,0.061749,0.344833,82],"train_load|stress_avg":[-0.314481,-0.481641,-0.120308,0.025661,82],"train_load|rhr":[-0.132251,-0.384665,0.16112,0.405492,82],"train_load|hrv_reliable":[0.100517,-0.234873,0.365325,0.631757,57],"train_load|bb_high":[0.249612,0.037587,0.434709,0.084354,82],"train_load|bb_wake":[0.251944,0.03692,0.435614,0.084354,82],"vo2max|sleep_hours":[-0.324606,-0.512762,-0.019783,0.023415,82],"vo2max|sleep_score":[-0.280651,-0.468797,-0.042389,0.056807,82],"vo2max|sleep_stress":[0.091244,-0.130828,0.31786,0.603518,82],"vo2max|stress_avg":[0.342966,0.133299,0.530971,0.017163,82],"vo2max|rhr":[-0.063701,-0.331184,0.274521,0.675144,82],"vo2max|hrv_reliable":[-0.012142,-0.31522,0.343122,0.92857,57],"vo2max|bb_high":[-0.345277,-0.533435,-0.109802,0.017163,82],"vo2max|bb_wake":[-0.348455,-0.535929,-0.114574,0.017163,82]},"lin":{"sessions_ge10min|sleep_hours":[-0.090541,-0.335392,0.182839,0.548707,82],"sessions_ge10min|sleep_score":[-0.021103,-0.229609,0.193701,0.907446,82],"sessions_ge10min|sleep_stress":[-0.091172,-0.309266,0.124337,0.548707,82],"sessions_ge10min|stress_avg":[-0.12452,-0.30535,0.0711,0.446347,82],"sessions_ge10min|rhr":[-0.116684,-0.33505,0.12851,0.474403,82],"sessions_ge10min|hrv_reliable":[0.310474,0.013071,0.546201,0.147094,57],"sessions_ge10min|bb_high":[0.157715,-0.022796,0.316634,0.386545,82],"sessions_ge10min|bb_wake":[0.137406,-0.065441,0.304903,0.431336,82],"train_hours|sleep_hours":[-0.038931,-0.287254,0.181836,0.832459,82],"train_hours|sleep_score":[0.016859,-0.178936,0.207836,0.908908,82],"train_hours|sleep_stress":[-0.166095,-0.387915,0.044388,0.362321,82],"train_hours|stress_avg":[-0.223321,-0.434489,-0.007058,0.199864,82],"train_hours|rhr":[-0.147506,-0.370133,0.090177,0.41073,82],"train_hours|hrv_reliable":[0.307428,-0.000329,0.567517,0.147094,57],"train_hours|bb_high":[0.203361,0.019769,0.389759,0.214035,82],"train_hours|bb_wake":[0.208128,0.001754,0.394672,0.214035,82],"train_load|sleep_hours":[0.033075,-0.213558,0.275502,0.847447,82],"train_load|sleep_score":[0.050337,-0.181549,0.268341,0.774346,82],"train_load|sleep_stress":[-0.145373,-0.379817,0.065871,0.41073,82],"train_load|stress_avg":[-0.314113,-0.47999,-0.113834,0.129754,82],"train_load|rhr":[-0.130484,-0.380082,0.158273,0.431336,82],"train_load|hrv_reliable":[0.102995,-0.227839,0.370259,0.548707,57],"train_load|bb_high":[0.248419,0.027929,0.438435,0.147094,82],"train_load|bb_wake":[0.243369,0.022093,0.429853,0.147094,82],"vo2max|sleep_hours":[-0.096462,-0.285141,0.115004,0.548707,82],"vo2max|sleep_score":[-0.10482,-0.339783,0.130481,0.531283,82],"vo2max|sleep_stress":[0.131855,-0.104528,0.380916,0.431336,82],"vo2max|stress_avg":[0.282246,0.027627,0.5102,0.147094,82],"vo2max|rhr":[-0.085447,-0.365125,0.218215,0.548707,82],"vo2max|hrv_reliable":[0.014908,-0.310166,0.302139,0.912358,57],"vo2max|bb_high":[-0.175825,-0.404685,0.0702,0.331908,82],"vo2max|bb_wake":[-0.209804,-0.432692,0.020407,0.214035,82]}},"partial":{"raw":{"sessions_ge10min|sleep_hours":[-0.225159,-0.408905,0.003781,0.144468,82],"sessions_ge10min|sleep_score":[-0.154591,-0.354257,0.084206,0.33641,82],"sessions_ge10min|sleep_stress":[-0.055291,-0.296847,0.170526,0.784765,82],"sessions_ge10min|stress_avg":[0.108676,-0.100386,0.282893,0.534676,82],"sessions_ge10min|rhr":[-0.190243,-0.401781,0.01376,0.203234,82],"sessions_ge10min|hrv_reliable":[0.295018,-7.9e-05,0.55114,0.131032,57],"sessions_ge10min|bb_high":[-0.049897,-0.217261,0.169762,0.784765,82],"sessions_ge10min|bb_wake":[-0.050847,-0.233561,0.173876,0.784765,82],"train_hours|sleep_hours":[-0.157159,-0.349077,0.059371,0.33641,82],"train_hours|sleep_score":[-0.083524,-0.279645,0.118274,0.666902,82],"train_hours|sleep_stress":[-0.147801,-0.374638,0.059734,0.345036,82],"train_hours|stress_avg":[0.006343,-0.225783,0.175995,0.985993,82],"train_hours|rhr":[-0.22324,-0.439332,-0.014833,0.144468,82],"train_hours|hrv_reliable":[0.288365,0.03321,0.519916,0.131032,57],"train_hours|bb_high":[0.018129,-0.15983,0.242712,0.93054,82],"train_hours|bb_wake":[0.049287,-0.141515,0.263741,0.784765,82],"train_load|sleep_hours":[0.063643,-0.153334,0.277386,0.784765,82],"train_load|sleep_score":[0.042835,-0.172692,0.252463,0.804768,82],"train_load|sleep_stress":[-0.145782,-0.384938,0.067126,0.345036,82],"train_load|stress_avg":[-0.207381,-0.395355,-0.050516,0.174131,82],"train_load|rhr":[-0.267006,-0.48929,-0.012319,0.131032,82],"train_load|hrv_reliable":[0.139544,-0.141939,0.41239,0.521404,57],"train_load|bb_high":[0.191066,0.011698,0.388157,0.203234,82],"train_load|bb_wake":[0.205801,0.031137,0.40488,0.174131,82],"vo2max|sleep_hours":[-0.295702,-0.481895,-0.010149,0.131032,82],"vo2max|sleep_score":[-0.249266,-0.426027,-0.031891,0.131032,82],"vo2max|sleep_stress":[0.089809,-0.093599,0.27779,0.648012,82],"vo2max|stress_avg":[0.255247,0.088007,0.424758,0.131032,82],"vo2max|rhr":[0.031001,-0.180166,0.219022,0.864573,82],"vo2max|hrv_reliable":[-0.002205,-0.216447,0.304192,0.987255,57],"vo2max|bb_high":[-0.252721,-0.42246,-0.058431,0.131032,82],"vo2max|bb_wake":[-0.273066,-0.449455,-0.068669,0.131032,82]},"lin":{"sessions_ge10min|sleep_hours":[-0.089693,-0.331203,0.190304,0.681379,82],"sessions_ge10min|sleep_score":[-0.045709,-0.25579,0.177813,0.877225,82],"sessions_ge10min|sleep_stress":[-0.060883,-0.277215,0.163189,0.837751,82],"sessions_ge10min|stress_avg":[0.013202,-0.179289,0.193365,0.968232,82],"sessions_ge10min|rhr":[-0.223403,-0.412141,-0.008725,0.229109,82],"sessions_ge10min|hrv_reliable":[0.283374,0.005452,0.537337,0.229109,57],"sessions_ge10min|bb_high":[0.065382,-0.106792,0.256765,0.837751,82],"sessions_ge10min|bb_wake":[0.05879,-0.136237,0.260144,0.837751,82],"train_hours|sleep_hours":[-0.038396,-0.284603,0.199331,0.898012,82],"train_hours|sleep_score":[-0.004427,-0.211294,0.198273,0.96871,82],"train_hours|sleep_stress":[-0.129356,-0.354804,0.072294,0.582704,82],"train_hours|stress_avg":[-0.05389,-0.289052,0.121681,0.843706,82],"train_hours|rhr":[-0.271206,-0.466704,-0.059562,0.221955,82],"train_hours|hrv_reliable":[0.311922,0.051635,0.557513,0.221955,57],"train_hours|bb_high":[0.101925,-0.056963,0.295501,0.656046,82],"train_hours|bb_wake":[0.132319,-0.061054,0.335702,0.582704,82],"train_load|sleep_hours":[0.030672,-0.205624,0.267073,0.898012,82],"train_load|sleep_score":[0.034758,-0.193493,0.25356,0.898012,82],"train_load|sleep_stress":[-0.127752,-0.362712,0.070204,0.582704,82],"train_load|stress_avg":[-0.218421,-0.411757,-0.051119,0.229109,82],"train_load|rhr":[-0.256501,-0.47748,-0.004586,0.221955,82],"train_load|hrv_reliable":[0.139025,-0.149678,0.414176,0.62281,57],"train_load|bb_high":[0.18942,0.010194,0.375128,0.293931,82],"train_load|bb_wake":[0.198593,0.01969,0.386089,0.293931,82],"vo2max|sleep_hours":[-0.096889,-0.291275,0.128858,0.656046,82],"vo2max|sleep_score":[-0.100996,-0.322143,0.126091,0.656046,82],"vo2max|sleep_stress":[0.123212,-0.09252,0.354046,0.582704,82],"vo2max|stress_avg":[0.227677,0.008798,0.439594,0.229109,82],"vo2max|rhr":[-0.006781,-0.214143,0.207724,0.96871,82],"vo2max|hrv_reliable":[-0.015997,-0.211252,0.29699,0.968232,57],"vo2max|bb_high":[-0.158088,-0.359339,0.046572,0.461585,82],"vo2max|bb_wake":[-0.188547,-0.378139,0.012836,0.293931,82]}}},"rob":{"sessions_ge10min|bb_high":{"rho_raw":0.103963,"rho_linear_detrended":0.191323,"rho_loess_detrended":0.232022,"rho_excl_partial_months":0.199484,"rho_hrv_era_only":0.22699,"rho_hrv_incl_onboarding":0.191323,"rho_sleep_hours_all":0.191323,"rho_sessions_raw":0.100688,"survives":false,"supported":false},"sessions_ge10min|bb_wake":{"rho_raw":0.12016,"rho_linear_detrended":0.190483,"rho_loess_detrended":0.229126,"rho_excl_partial_months":0.201609,"rho_hrv_era_only":0.193868,"rho_hrv_incl_onboarding":0.190483,"rho_sleep_hours_all":0.190483,"rho_sessions_raw":0.073108,"survives":false,"supported":false},"sessions_ge10min|hrv_reliable":{"rho_raw":0.041306,"rho_linear_detrended":0.023853,"rho_loess_detrended":0.103708,"rho_excl_partial_months":0.050991,"rho_hrv_era_only":0.017306,"rho_hrv_incl_onboarding":0.118199,"rho_sleep_hours_all":0.023853,"rho_sessions_raw":0.016075,"survives":false,"supported":false},"sessions_ge10min|rhr":{"rho_raw":0.005143,"rho_linear_detrended":0.082805,"rho_loess_detrended":0.093447,"rho_excl_partial_months":0.085977,"rho_hrv_era_only":0.111939,"rho_hrv_incl_onboarding":0.082805,"rho_sleep_hours_all":0.082805,"rho_sessions_raw":0.157277,"survives":false,"supported":false},"sessions_ge10min|sleep_hours":{"rho_raw":-0.11717,"rho_linear_detrended":0.032513,"rho_loess_detrended":0.099093,"rho_excl_partial_months":0.033726,"rho_hrv_era_only":0.019834,"rho_hrv_incl_onboarding":0.032513,"rho_sleep_hours_all":0.099933,"rho_sessions_raw":0.012111,"survives":false,"supported":false},"sessions_ge10min|sleep_score":{"rho_raw":0.072308,"rho_linear_detrended":0.128899,"rho_loess_detrended":0.176336,"rho_excl_partial_months":0.141668,"rho_hrv_era_only":0.116347,"rho_hrv_incl_onboarding":0.128899,"rho_sleep_hours_all":0.128899,"rho_sessions_raw":-0.014294,"survives":false,"supported":false},"sessions_ge10min|sleep_stress":{"rho_raw":-0.178819,"rho_linear_detrended":-0.125603,"rho_loess_detrended":-0.135406,"rho_excl_partial_months":-0.111951,"rho_hrv_era_only":-0.125875,"rho_hrv_incl_onboarding":-0.125603,"rho_sleep_hours_all":-0.125603,"rho_sessions_raw":-0.020801,"survives":false,"supported":false},"sessions_ge10min|stress_avg":{"rho_raw":-0.233336,"rho_linear_detrended":-0.256349,"rho_loess_detrended":-0.25805,"rho_excl_partial_months":-0.256794,"rho_hrv_era_only":-0.268278,"rho_hrv_incl_onboarding":-0.256349,"rho_sleep_hours_all":-0.256349,"rho_sessions_raw":-0.119013,"survives":false,"supported":false},"train_hours|bb_high":{"rho_raw":0.101226,"rho_linear_detrended":0.221485,"rho_loess_detrended":0.276437,"rho_excl_partial_months":0.25338,"rho_hrv_era_only":0.1916,"rho_hrv_incl_onboarding":0.221485,"rho_sleep_hours_all":0.221485,"rho_sessions_raw":0.221485,"survives":false,"supported":false},"train_hours|bb_wake":{"rho_raw":0.109897,"rho_linear_detrended":0.203056,"rho_loess_detrended":0.254943,"rho_excl_partial_months":0.224194,"rho_hrv_era_only":0.129699,"rho_hrv_incl_onboarding":0.203056,"rho_sleep_hours_all":0.203056,"rho_sessions_raw":0.203056,"survives":false,"supported":false},"train_hours|hrv_reliable":{"rho_raw":-0.050372,"rho_linear_detrended":-0.048418,"rho_loess_detrended":0.024306,"rho_excl_partial_months":-0.044361,"rho_hrv_era_only":-0.074929,"rho_hrv_incl_onboarding":0.099194,"rho_sleep_hours_all":-0.048418,"rho_sessions_raw":-0.048418,"survives":false,"supported":false},"train_hours|rhr":{"rho_raw":0.059589,"rho_linear_detrended":0.08608,"rho_loess_detrended":0.089228,"rho_excl_partial_months":0.076569,"rho_hrv_era_only":0.183951,"rho_hrv_incl_onboarding":0.08608,"rho_sleep_hours_all":0.08608,"rho_sessions_raw":0.08608,"survives":false,"supported":false},"train_hours|sleep_hours":{"rho_raw":-0.119287,"rho_linear_detrended":0.014189,"rho_loess_detrended":0.090949,"rho_excl_partial_months":0.031601,"rho_hrv_era_only":-0.006741,"rho_hrv_incl_onboarding":0.014189,"rho_sleep_hours_all":0.067881,"rho_sessions_raw":0.014189,"survives":false,"supported":false},"train_hours|sleep_score":{"rho_raw":0.037482,"rho_linear_detrended":0.115486,"rho_loess_detrended":0.188237,"rho_excl_partial_months":0.126241,"rho_hrv_era_only":0.032538,"rho_hrv_incl_onboarding":0.115486,"rho_sleep_hours_all":0.115486,"rho_sessions_raw":0.115486,"survives":false,"supported":false},"train_hours|sleep_stress":{"rho_raw":-0.186411,"rho_linear_detrended":-0.165274,"rho_loess_detrended":-0.179296,"rho_excl_partial_months":-0.12614,"rho_hrv_era_only":-0.054641,"rho_hrv_incl_onboarding":-0.165274,"rho_sleep_hours_all":-0.165274,"rho_sessions_raw":-0.165274,"survives":false,"supported":false},"train_hours|stress_avg":{"rho_raw":-0.284176,"rho_linear_detrended":-0.339071,"rho_loess_detrended":-0.317031,"rho_excl_partial_months":-0.346097,"rho_hrv_era_only":-0.256222,"rho_hrv_incl_onboarding":-0.339071,"rho_sleep_hours_all":-0.339071,"rho_sessions_raw":-0.339071,"survives":false,"supported":false},"train_load|bb_high":{"rho_raw":0.146251,"rho_linear_detrended":0.154653,"rho_loess_detrended":0.166681,"rho_excl_partial_months":0.151203,"rho_hrv_era_only":0.060215,"rho_hrv_incl_onboarding":0.154653,"rho_sleep_hours_all":0.154653,"rho_sessions_raw":0.154653,"survives":false,"supported":false},"train_load|bb_wake":{"rho_raw":0.135705,"rho_linear_detrended":0.138008,"rho_loess_detrended":0.138533,"rho_excl_partial_months":0.111648,"rho_hrv_era_only":0.002009,"rho_hrv_incl_onboarding":0.138008,"rho_sleep_hours_all":0.138008,"rho_sessions_raw":0.138008,"survives":false,"supported":false},"train_load|hrv_reliable":{"rho_raw":-0.20366,"rho_linear_detrended":-0.1986,"rho_loess_detrended":-0.145515,"rho_excl_partial_months":-0.191593,"rho_hrv_era_only":-0.190239,"rho_hrv_incl_onboarding":0.000611,"rho_sleep_hours_all":-0.1986,"rho_sessions_raw":-0.1986,"survives":false,"supported":false},"train_load|rhr":{"rho_raw":0.106354,"rho_linear_detrended":0.097729,"rho_loess_detrended":0.15904,"rho_excl_partial_months":0.128795,"rho_hrv_era_only":0.306002,"rho_hrv_incl_onboarding":0.097729,"rho_sleep_hours_all":0.097729,"rho_sessions_raw":0.097729,"survives":false,"supported":false},"train_load|sleep_hours":{"rho_raw":-0.079594,"rho_linear_detrended":-0.133328,"rho_loess_detrended":-0.050649,"rho_excl_partial_months":-0.130667,"rho_hrv_era_only":-0.059761,"rho_hrv_incl_onboarding":-0.133328,"rho_sleep_hours_all":-0.010894,"rho_sessions_raw":-0.133328,"survives":false,"supported":false},"train_load|sleep_score":{"rho_raw":0.093268,"rho_linear_detrended":0.085072,"rho_loess_detrended":0.151946,"rho_excl_partial_months":0.060433,"rho_hrv_era_only":-0.019964,"rho_hrv_incl_onboarding":0.085072,"rho_sleep_hours_all":0.085072,"rho_sessions_raw":0.085072,"survives":false,"supported":false},"train_load|sleep_stress":{"rho_raw":-0.069959,"rho_linear_detrended":-0.078355,"rho_loess_detrended":-0.05661,"rho_excl_partial_months":-0.041844,"rho_hrv_era_only":0.043492,"rho_hrv_incl_onboarding":-0.078355,"rho_sleep_hours_all":-0.078355,"rho_sessions_raw":-0.078355,"survives":false,"supported":false},"train_load|stress_avg":{"rho_raw":-0.265279,"rho_linear_detrended":-0.251354,"rho_loess_detrended":-0.171739,"rho_excl_partial_months":-0.223232,"rho_hrv_era_only":-0.050428,"rho_hrv_incl_onboarding":-0.251354,"rho_sleep_hours_all":-0.251354,"rho_sessions_raw":-0.251354,"survives":false,"supported":false},"vo2max|bb_high":{"rho_raw":-0.274971,"rho_linear_detrended":-0.06679,"rho_loess_detrended":-0.038474,"rho_excl_partial_months":-0.047231,"rho_hrv_era_only":-0.107013,"rho_hrv_incl_onboarding":-0.06679,"rho_sleep_hours_all":-0.06679,"rho_sessions_raw":-0.06679,"survives":false,"supported":false},"vo2max|bb_wake":{"rho_raw":-0.265853,"rho_linear_detrended":-0.082616,"rho_loess_detrended":-0.051194,"rho_excl_partial_months":-0.077024,"rho_hrv_era_only":-0.132616,"rho_hrv_incl_onboarding":-0.082616,"rho_sleep_hours_all":-0.082616,"rho_sessions_raw":-0.082616,"survives":false,"supported":false},"vo2max|hrv_reliable":{"rho_raw":-0.07298,"rho_linear_detrended":-0.028066,"rho_loess_detrended":0.038631,"rho_excl_partial_months":-0.033698,"rho_hrv_era_only":-0.000713,"rho_hrv_incl_onboarding":-0.023006,"rho_sleep_hours_all":-0.028066,"rho_sessions_raw":-0.028066,"survives":false,"supported":false},"vo2max|rhr":{"rho_raw":-0.110893,"rho_linear_detrended":-0.128563,"rho_loess_detrended":-0.098359,"rho_excl_partial_months":-0.152063,"rho_hrv_era_only":-0.062354,"rho_hrv_incl_onboarding":-0.128563,"rho_sleep_hours_all":-0.128563,"rho_sessions_raw":-0.128563,"survives":false,"supported":false},"vo2max|sleep_hours":{"rho_raw":-0.296239,"rho_linear_detrended":-0.013203,"rho_loess_detrended":0.007451,"rho_excl_partial_months":-0.040377,"rho_hrv_era_only":-0.130218,"rho_hrv_incl_onboarding":-0.013203,"rho_sleep_hours_all":-0.004303,"rho_sessions_raw":-0.013203,"survives":false,"supported":false},"vo2max|sleep_score":{"rho_raw":-0.22349,"rho_linear_detrended":-0.022522,"rho_loess_detrended":-0.019772,"rho_excl_partial_months":-0.009952,"rho_hrv_era_only":-0.129505,"rho_hrv_incl_onboarding":-0.022522,"rho_sleep_hours_all":-0.022522,"rho_sessions_raw":-0.022522,"survives":false,"supported":false},"vo2max|sleep_stress":{"rho_raw":0.021283,"rho_linear_detrended":0.043239,"rho_loess_detrended":0.017862,"rho_excl_partial_months":0.017261,"rho_hrv_era_only":0.101504,"rho_hrv_incl_onboarding":0.043239,"rho_sleep_hours_all":0.043239,"rho_sessions_raw":0.043239,"survives":false,"supported":false},"vo2max|stress_avg":{"rho_raw":0.252449,"rho_linear_detrended":0.170879,"rho_loess_detrended":0.135343,"rho_excl_partial_months":0.144526,"rho_hrv_era_only":0.12782,"rho_hrv_incl_onboarding":0.170879,"rho_sleep_hours_all":0.170879,"rho_sessions_raw":0.170879,"survives":false,"supported":false}},"robcols":[["rho_raw","Raw weekly values"],["rho_linear_detrended","Long-term trend removed (main)"],["rho_loess_detrended","Smoother trend removed (LOESS)"],["rho_excl_partial_months","Excluding partial months"],["rho_hrv_era_only","Only weeks from Oct 2025 (HRV era)"],["rho_hrv_incl_onboarding","HRV including onboarding weeks"],["rho_sleep_hours_all","Sleep hours incl. 31 fragmentary nights"],["rho_sessions_raw","All sessions instead of ≥10 min"]],"relstands":["Of 32 training × wellness pairs, 0 are supported once we allow for the number of comparisons (same week, long-term trend removed).","The strongest is training hours vs daily stress: ρ −0.34 (95% range −0.55 to −0.08, adjusted q = 0.055). Even this one does not clear the usual 0.05 bar.","Looking at the following week instead, 8 of 32 ranges exclude 0 (vs 2 for the same week), but none passes the correction. With this many comparisons, a few ranges missing 0 are expected by chance alone."],"tkeys":["sessions_ge10min","train_hours","train_load","vo2max"],"wkeys":["sleep_hours","sleep_score","sleep_stress","stress_avg","rhr","hrv_reliable","bb_high","bb_wake"],"meta":{"span_text":"5 April 2025 to 12 November 2026 (83 complete weeks)","edge_note":"Only complete Monday–Sunday weeks are plotted (7 Apr 2025 to 8 Nov 2026). The first 2 days and last 4 days of data are not shown."}}</script>
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById('data').textContent);
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function fmtD(d){return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function fmtNum(v,dec){return (v<0&&Math.abs(v)>=0.5*Math.pow(10,-dec)?"−":"")+Math.abs(v).toFixed(dec);}
+function $(id){return document.getElementById(id);}
+var weeks = D.weeks.map(parseISO), N = weeks.length;
+var S = D.series, byKey = {}; S.forEach(function(s){byKey[s.key]=s;});
+var DEFAULT = ["train_hours","train_load","sleep_hours","stress_avg","hrv_reliable","bb_high"];
+var state = {tab:"timeline",from:0,to:N-1,smooth:true,stretch:true,visible:new Set(DEFAULT),cursor:null,kbd:false,
+             cmode:"neutral",rel:{t:"train_hours",w:"stress_avg",mode:"same",detr:"lin"}};
+var MIN_WEEKS = 4;
+S.forEach(function(s){
+  s.sm = s.values.map(function(_,i){var sum=0,n=0;for(var j=Math.max(0,i-3);j<=i;j++){if(s.values[j]!==null){sum+=s.values[j];n++;}}return n>=2?sum/n:null;});
+});
+function el(name,attrs,parent){var e=document.createElementNS("http://www.w3.org/2000/svg",name);for(var k in attrs){e.setAttribute(k,attrs[k]);}if(parent)parent.appendChild(e);return e;}
+function h(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function rangeDates(){return {a:weeks[state.from],b:addDays(weeks[state.to],6)};}
+
+$("spanText").textContent = D.meta.span_text;
+D.stands.forEach(function(t){h("li",null,t,$("standsList"));});
+D.relstands.forEach(function(t){h("li",null,t,$("relStands"));});
+$("edgeNote").textContent = D.meta.edge_note;
+
+// ================= shared controls =================
+var chipsEl=$("chips");
+function buildChips(){
+  chipsEl.textContent="";
+  [["training","Training"],["wellness","Wellness"]].forEach(function(g){
+    h("span","gl",g[1]+":",chipsEl);
+    S.filter(function(s){return s.group===g[0];}).forEach(function(s){
+      var b=h("button","chip",s.label,chipsEl); b.type="button";
+      b.setAttribute("aria-pressed",state.visible.has(s.key)?"true":"false");
+      b.addEventListener("click",function(){
+        if(state.visible.has(s.key)){ if(state.visible.size>1) state.visible.delete(s.key);} else state.visible.add(s.key);
+        buildChips(); refresh();
+      });
+    });
+  });
+  var all=h("button","chip","Show all",chipsEl); all.type="button"; all.style.marginLeft="8px";
+  all.addEventListener("click",function(){S.forEach(function(s){state.visible.add(s.key);});buildChips();refresh();});
+  var def=h("button","chip","Default six",chipsEl); def.type="button";
+  def.addEventListener("click",function(){state.visible=new Set(DEFAULT);buildChips();refresh();});
+}
+function setRangeButtons(which){document.querySelectorAll("[data-range]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.range===which));});}
+document.querySelectorAll("[data-range]").forEach(function(b){
+  b.addEventListener("click",function(){var r=b.dataset.range;state.to=N-1;state.from=r==="all"?0:Math.max(0,N-Number(r));setRangeButtons(r);syncDates();refresh();});
+});
+var dFrom=$("dFrom"), dTo=$("dTo");
+dFrom.min=dTo.min=iso(weeks[0]); dFrom.max=dTo.max=iso(addDays(weeks[N-1],6));
+function syncDates(){dFrom.value=iso(weeks[state.from]);dTo.value=iso(addDays(weeks[state.to],6));}
+function dateChange(){
+  var f=dFrom.value?parseISO(dFrom.value):weeks[0], t=dTo.value?parseISO(dTo.value):addDays(weeks[N-1],6);
+  var i0=0; while(i0<N-1 && addDays(weeks[i0],6)<f) i0++;
+  var i1=N-1; while(i1>0 && weeks[i1]>t) i1--;
+  if(i1-i0<MIN_WEEKS-1){ i1=Math.min(N-1,i0+MIN_WEEKS-1); i0=Math.max(0,i1-MIN_WEEKS+1); }
+  state.from=i0; state.to=i1; setRangeButtons("custom"); syncDates(); refresh();
+}
+dFrom.addEventListener("change",dateChange); dTo.addEventListener("change",dateChange);
+function setSmooth(v){state.smooth=v;$("mSmooth").setAttribute("aria-pressed",String(v));$("mRaw").setAttribute("aria-pressed",String(!v));refresh();}
+$("mSmooth").addEventListener("click",function(){setSmooth(true);});
+$("mRaw").addEventListener("click",function(){setSmooth(false);});
+$("tStretch").addEventListener("click",function(){state.stretch=!state.stretch;this.setAttribute("aria-pressed",String(state.stretch));refresh();});
+
+var TABS=[["timeline","tabT","pT"],["months","tabM","pM"],["relations","tabR","pR"]];
+function setTab(name,focus){
+  state.tab=name;
+  TABS.forEach(function(t){var on=t[0]===name;$(t[1]).setAttribute("aria-selected",String(on));$(t[1]).tabIndex=on?0:-1;$(t[2]).classList.toggle("hidden",!on);});
+  if(focus){TABS.forEach(function(t){if(t[0]===name)$(t[1]).focus();});}
+  refresh();
+}
+TABS.forEach(function(t,i){
+  $(t[1]).addEventListener("click",function(){setTab(t[0]);});
+  $(t[1]).addEventListener("keydown",function(ev){
+    var n=null; if(ev.key==="ArrowRight")n=(i+1)%3; else if(ev.key==="ArrowLeft")n=(i+2)%3; else if(ev.key==="Home")n=0; else if(ev.key==="End")n=2;
+    if(n!==null){ev.preventDefault();setTab(TABS[n][0],true);}
+  });
+});
+function refresh(){
+  var tl=state.tab==="timeline", mo=state.tab==="months", re=state.tab==="relations";
+  document.querySelectorAll(".tl-only").forEach(function(e){e.classList.toggle("hidden",!tl);});
+  chipsEl.classList.toggle("hidden",re); $("relRangeNote").classList.toggle("hidden",!re);
+  if(tl) renderTimeline(); else if(mo) renderMonths(); else renderRelations();
+}
+
+// ================= TIMELINE =================
+function niceTicks(lo,hi){
+  var span=hi-lo||1, raw=span/3, mag=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/mag;
+  var step=(f<1.5?1:f<3?2:f<7?5:10)*mag, t=[];
+  for(var v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) t.push(Math.round(v/step)*step);
+  return {ticks:t,step:step};
+}
+function tickDec(step){return step>=1?0:(step>=0.1?1:2);}
+var panelsEl=$("panels"), xaxis=$("xaxis"), tip=$("tip"), stage=$("stage");
+var geo={ml:44,mr:10,pw:0,W:0}, refs=[];
+function visibleSeries(){return S.filter(function(s){return state.visible.has(s.key);});}
+function xOf(i){var span=Math.max(1,state.to-state.from);return geo.ml+(i-state.from)/span*geo.pw;}
+function xOfWeekEnd(i){return xOf(i)+(geo.pw/Math.max(1,state.to-state.from))*0.857;}
+function trendText(s){
+  var t=D.trends[s.key]; if(!t) return "";
+  var clear=(t.ci_lo>0)||(t.ci_hi<0), arrow=t.rho>0?"↑":"↓";
+  return "Whole period: "+(clear?("clear "+arrow+" drift"):"no clear drift")+" (ρ "+fmtNum(t.rho,2)+", 95% range "+fmtNum(t.ci_lo,2)+" to "+fmtNum(t.ci_hi,2)+", "+t.n_weeks+" weeks)";
+}
+function renderTimeline(){
+  var W=panelsEl.clientWidth||stage.clientWidth||320, narrow=W<520;
+  geo.ml=narrow?36:44; geo.mr=narrow?8:10; geo.W=W; geo.pw=W-geo.ml-geo.mr;
+  var PH=narrow?92:100, mt=8, mb=6;
+  panelsEl.textContent=""; refs=[];
+  var vis=visibleSeries(), lastGroup=null, f=state.from, t=state.to;
+  var monthTicks=[]; for(var i=f;i<=t;i++){ if(i===f||weeks[i].getMonth()!==weeks[i-1].getMonth()) monthTicks.push(i); }
+  var monthPx=geo.pw/Math.max(1,t-f)*4.35, every=Math.max(1,Math.ceil((narrow?78:64)/monthPx));
+  var labelTicks=monthTicks.filter(function(i,k){return k%every===0;});
+  vis.forEach(function(s){
+    if(s.group!==lastGroup){h("div","grouphead",s.group==="training"?"Training":"Wellness",panelsEl);lastGroup=s.group;}
+    var p=h("div","panel",null,panelsEl), hd=h("div","phead",null,p);
+    h("span","ptitle",s.label,hd); h("span","punit",s.unit+(s.better?" · "+(s.better==="up"?"higher = better":"lower = better"):""),hd);
+    h("div","ptrend",trendText(s),p);
+    var svg=el("svg",{width:W,height:PH,role:"img","aria-label":s.label+", "+s.unit+", "+fmtD(weeks[f])+" to "+fmtD(addDays(weeks[t],6))},p);
+    var defs=el("defs",{},svg);
+    var pat=el("pattern",{id:"hw"+s.key,width:7,height:7,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
+    el("rect",{width:7,height:7,fill:"rgba(233,162,59,.05)"},pat); el("line",{x1:0,y1:0,x2:0,y2:7,stroke:"rgba(180,105,14,.38)","stroke-width":1.5},pat);
+    var pat2=el("pattern",{id:"nd"+s.key,width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(-45)"},defs);
+    el("rect",{width:6,height:6,fill:"#f1f3f4"},pat2); el("line",{x1:0,y1:0,x2:0,y2:6,stroke:"#cfd5d9","stroke-width":2},pat2);
+    var vals=[]; for(var i=f;i<=t;i++){ if(s.values[i]!==null)vals.push(s.values[i]); if(state.smooth&&s.sm[i]!==null)vals.push(s.sm[i]); }
+    var lo=vals.length?Math.min.apply(null,vals):0, hi=vals.length?Math.max.apply(null,vals):1;
+    if(hi===lo){hi+=1;lo-=1;} var pad=(hi-lo)*0.1; lo-=pad; hi+=pad;
+    var nt=niceTicks(lo,hi), td=tickDec(nt.step);
+    var y=function(v){return mt+(1-(v-lo)/(hi-lo))*(PH-mt-mb);};
+    nt.ticks.forEach(function(v){
+      el("line",{x1:geo.ml,x2:geo.ml+geo.pw,y1:y(v),y2:y(v),stroke:"#e9edef","stroke-width":1},svg);
+      var tx=el("text",{x:geo.ml-6,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#566070"},svg); tx.textContent=fmtNum(v,td);
+    });
+    monthTicks.forEach(function(i){el("line",{x1:xOf(i),x2:xOf(i),y1:mt,y2:PH-mb,stroke:"#f0f3f4","stroke-width":1},svg);});
+    if(state.stretch){
+      D.stretches.forEach(function(st){
+        var a=Math.max(st.start_i,f), b=Math.min(st.end_i,t); if(b<a) return;
+        var x0=xOf(a), x1=Math.min(xOfWeekEnd(b),geo.ml+geo.pw), imp=st.dir==="improving";
+        el("rect",{x:x0,y:mt,width:Math.max(2,x1-x0),height:PH-mt-mb,fill:imp?"rgba(42,157,143,.16)":"url(#hw"+s.key+")",stroke:imp?"rgba(27,127,121,.5)":"rgba(154,91,10,.55)","stroke-width":1},svg);
+        if(refs.length===0 && x1-x0>26){var lb=el("text",{x:x0+4,y:mt+11,"font-size":11,"font-weight":700,fill:imp?"#14615c":"#7a4707"},svg);lb.textContent=(imp?"▲":"▼")+"#"+st.id;}
+      });
+    }
+    var first=s.values.findIndex(function(v){return v!==null;});
+    if(first>f){
+      var xe=xOf(Math.min(first,t+1));
+      el("rect",{x:geo.ml,y:mt,width:Math.max(0,xe-geo.ml),height:PH-mt-mb,fill:"url(#nd"+s.key+")"},svg);
+      if(xe-geo.ml>120){var nd=el("text",{x:geo.ml+8,y:mt+16,"font-size":11,fill:"#566070","font-style":"italic"},svg);nd.textContent="No data yet – starts "+MON[weeks[first].getMonth()]+" "+weeks[first].getFullYear();}
+      else if(xe-geo.ml>40){var nd2=el("text",{x:geo.ml+4,y:mt+16,"font-size":11,fill:"#566070","font-style":"italic"},svg);nd2.textContent="No data";}
+    }
+    var color=s.group==="training"?"#2a6f97":"#1b7f79";
+    function path(arr){var d="",pen=false;for(var i=f;i<=t;i++){var v=arr[i];if(v===null){pen=false;continue;}var X=xOf(i),Y=y(v);if(!pen){d+="M"+X+" "+Y;pen=true;}else if(s.step){d+="H"+X+"V"+Y;}else{d+="L"+X+" "+Y;}}return d;}
+    if(state.smooth){
+      el("path",{d:path(s.values),fill:"none",stroke:color,"stroke-width":1.5,opacity:.4,"stroke-linejoin":"round"},svg);
+      el("path",{d:path(s.sm),fill:"none",stroke:color,"stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+    } else {
+      el("path",{d:path(s.values),fill:"none",stroke:color,"stroke-width":2.25,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+      if(t-f<=30){for(var i=f;i<=t;i++){if(s.values[i]!==null)el("circle",{cx:xOf(i),cy:y(s.values[i]),r:3,fill:"#fff",stroke:color,"stroke-width":1.75},svg);}}
+    }
+    var xh=el("line",{x1:0,x2:0,y1:mt,y2:PH-mb,stroke:"#1f2937","stroke-width":1,"stroke-dasharray":"3 2",display:"none"},svg);
+    var dot=el("circle",{r:4.5,fill:color,stroke:"#fff","stroke-width":2,display:"none"},svg);
+    refs.push({s:s,xh:xh,dot:dot,y:y});
+  });
+  xaxis.textContent=""; xaxis.setAttribute("width",W);
+  labelTicks.forEach(function(i){
+    var d=weeks[i], lab=(d.getMonth()===0||i===labelTicks[0])?MON[d.getMonth()]+" "+d.getFullYear():MON[d.getMonth()];
+    el("line",{x1:xOf(i),x2:xOf(i),y1:0,y2:6,stroke:"#8a95a0"},xaxis);
+    var tx=el("text",{x:xOf(i),y:20,"text-anchor":"start","font-size":11,fill:"#566070"},xaxis); tx.textContent=lab;
+  });
+  buildLegend(); buildTable();
+  if(state.cursor!==null&&(state.cursor<f||state.cursor>t)) state.cursor=null;
+  updateCursor();
+}
+function buildLegend(){
+  var lg=$("legend"); lg.textContent="";
+  var a=h("span",null,null,lg); h("i","ln",null,a); h("span",null,state.smooth?"4-week average":"Weekly value",a);
+  if(state.smooth){var b=h("span",null,null,lg);h("i","ln faint",null,b);h("span",null,"Individual weeks",b);}
+  if(state.stretch){
+    var c=h("span",null,null,lg);h("i","sw imp",null,c);h("span",null,"▲ Stretch: wellness improving",c);
+    var d=h("span",null,null,lg);h("i","sw wor",null,d);h("span",null,"▼ Stretch: wellness worsening",d);
+  }
+  var e=h("span",null,null,lg);h("i","sw nod",null,e);h("span",null,"No data for this measure",e);
+}
+function stretchesAt(i){return D.stretches.filter(function(st){return i>=st.start_i&&i<=st.end_i;});}
+function updateCursor(){
+  var i=state.cursor;
+  if(i===null){refs.forEach(function(r){r.xh.setAttribute("display","none");r.dot.setAttribute("display","none");});tip.style.display="none";return;}
+  var X=xOf(i);
+  refs.forEach(function(r){
+    r.xh.setAttribute("x1",X);r.xh.setAttribute("x2",X);r.xh.setAttribute("display","");
+    var v=state.smooth?r.s.sm[i]:r.s.values[i];
+    if(v===null){r.dot.setAttribute("display","none");}else{r.dot.setAttribute("cx",X);r.dot.setAttribute("cy",r.y(v));r.dot.setAttribute("display","");}
+  });
+  tip.textContent="";
+  var wk=weeks[i]; h("div","d","Week of "+fmtD(wk)+" – "+fmtD(addDays(wk,6)),tip);
+  refs.forEach(function(r){
+    var s=r.s,row=h("div","r",null,tip), k=h("i","k",null,row); k.style.borderColor=s.group==="training"?"#2a6f97":"#1b7f79";
+    var raw=s.values[i],sm=s.sm[i];
+    h("span","v",raw===null?"no data":fmtNum(raw,s.dec),row);
+    h("span","n",s.label+(raw===null?"":" ("+s.short_unit+")"),row);
+    if(state.smooth&&sm!==null&&raw!==null) h("span","n","· avg "+fmtNum(sm,s.dec),row);
+  });
+  var st=stretchesAt(i);
+  if(state.stretch&&st.length){var sd=h("div","s",null,tip);st.forEach(function(x){h("div",null,(x.dir==="improving"?"▲":"▼")+" In stretch #"+x.id+": wellness "+x.dir+" ("+fmtD(weeks[x.start_i])+" – "+fmtD(addDays(weeks[x.end_i],6))+")",sd);});}
+  tip.style.display="block";
+  var sr=stage.getBoundingClientRect(), pr=panelsEl.getBoundingClientRect(), tw=tip.offsetWidth;
+  var left=X+14; if(left+tw>sr.width-4) left=X-tw-14; if(left<4) left=4;
+  tip.style.left=left+"px"; tip.style.top=((pr.top-sr.top)+6)+"px";
+  if(state.kbd){$("live").textContent="Week of "+fmtD(wk)+": "+refs.map(function(r){var v=r.s.values[i];return r.s.label+" "+(v===null?"no data":fmtNum(v,r.s.dec));}).join(", ");}
+}
+function idxFromEvent(ev){
+  var svg=panelsEl.querySelector("svg"); if(!svg) return null;
+  var r=svg.getBoundingClientRect(), x=ev.clientX-r.left, span=Math.max(1,state.to-state.from);
+  return Math.max(state.from,Math.min(state.to,Math.round(state.from+(x-geo.ml)/geo.pw*span)));
+}
+panelsEl.addEventListener("pointermove",function(ev){state.kbd=false;state.cursor=idxFromEvent(ev);updateCursor();});
+panelsEl.addEventListener("pointerdown",function(ev){state.kbd=false;state.cursor=idxFromEvent(ev);updateCursor();});
+panelsEl.addEventListener("pointerleave",function(ev){if(ev.pointerType==="mouse"){state.cursor=null;updateCursor();}});
+panelsEl.addEventListener("keydown",function(ev){
+  var c=state.cursor===null?state.to:state.cursor,n=c;
+  if(ev.key==="ArrowLeft")n=c-1;else if(ev.key==="ArrowRight")n=c+1;else if(ev.key==="Home")n=state.from;else if(ev.key==="End")n=state.to;
+  else if(ev.key==="Escape"){state.cursor=null;updateCursor();return;}else return;
+  ev.preventDefault();state.kbd=true;state.cursor=Math.max(state.from,Math.min(state.to,n));updateCursor();
+});
+document.addEventListener("pointerdown",function(ev){
+  if(!stage.contains(ev.target)){state.cursor=null;updateCursor();}
+  if(!$("hmWrap").contains(ev.target)) $("mtip").style.display="none";
+  if(!$("scWrap").contains(ev.target)) $("stip").style.display="none";
+});
+function buildTable(){
+  var tb=$("dataTable"); tb.textContent="";
+  var vis=visibleSeries(),thead=h("thead",null,null,tb),tr=h("tr",null,null,thead);
+  h("th","l","Week starting",tr); vis.forEach(function(s){h("th",null,s.label+" ("+s.short_unit+")",tr);});
+  var body=h("tbody",null,null,tb);
+  for(var i=state.from;i<=state.to;i++){var r=h("tr",null,null,body);h("td",null,iso(weeks[i]),r);vis.forEach(function(s){var v=s.values[i];h("td",null,v===null?"–":fmtNum(v,s.dec),r);});}
+}
+function buildStretchTable(){
+  var tb=$("stretchTable"); tb.textContent="";
+  var thead=h("thead",null,null,tb),tr=h("tr",null,null,thead);
+  ["#","Dates","Weeks","Wellness","Training hours: during / before (SD)","Training load: during / before (SD)"].forEach(function(c,k){h("th",k===0||k===1||k===3?"l":null,c,tr);});
+  var body=h("tbody",null,null,tb);
+  function z(v){return v===null?"–":((v>=0?"+":"−")+Math.abs(v).toFixed(2));}
+  D.stretches.forEach(function(x){
+    var r=h("tr",null,null,body);
+    h("td","l",String(x.id),r); h("td","l",fmtD(weeks[x.start_i])+" – "+fmtD(addDays(weeks[x.end_i],6)),r);
+    h("td",null,String(x.n_weeks)+(x.exceeds_8?" (merged)":""),r);
+    h("td","l",(x.dir==="improving"?"▲ improving":"▼ worsening")+" ("+x.agreement_txt+")",r);
+    h("td",null,z(x.hours_during_z)+" / "+z(x.hours_before_z),r); h("td",null,z(x.load_during_z)+" / "+z(x.load_before_z),r);
+  });
+}
+$("tableDetails").addEventListener("toggle",buildTable);
+
+// ================= MONTHS =================
+var BLUE=[42,111,151], ORG=[168,84,16], MID=[244,246,246];
+function mix(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+function zColor(z){
+  var t=Math.min(1,Math.abs(z)/2), c=mix(MID,z>=0?BLUE:ORG,Math.pow(t,0.9));
+  var lum=(0.299*c[0]+0.587*c[1]+0.114*c[2]); return {bg:"rgb("+c.join(",")+")",fg:lum<140?"#ffffff":"#1f2937"};
+}
+function orient(s,z){ return (state.cmode==="better"&&s.better==="down")?-z:z; }
+function monthInRange(m){var r=rangeDates();return parseISO(m.end)>=r.a&&parseISO(m.start)<=r.b;}
+var mtip=$("mtip"), hmWrap=$("hmWrap");
+function mdec(s){return s.dec+(s.dec<1?1:0);}
+function showMTip(td){
+  var mi=+td.dataset.m, key=td.dataset.k, s=byKey[key], m=D.months[mi], ms=D.mseries[key];
+  mtip.textContent="";
+  h("div","d",m.label+(m.partial?" (partial month: "+m.days+" days of data)":""),mtip);
+  var v=ms.mean[mi];
+  var r=h("div","r",null,mtip); h("span","v",v===null?"no data":fmtNum(v,mdec(s))+" "+s.short_unit,r); h("span","n",s.label,r);
+  if(v!==null){
+    var z=ms.z[mi]; h("div",null,(z>=0?"+":"−")+Math.abs(z).toFixed(1)+" SD "+(z>=0?"above":"below")+" your average of "+fmtNum(ms.mu,mdec(s))+" "+s.short_unit,mtip);
+    var c=D.chg[key][mi];
+    if(c){h("div",null,"vs previous month: "+(c.c>=0?"+":"−")+Math.abs(c.c).toFixed(mdec(s))+" ("+c.d+(c.wb&&c.wb!=="flat"?", "+c.wb:"")+")",mtip);}
+    if(ms.sd[mi]!==null) h("div","n","Spread (SD of "+ms.basis+" values): "+ms.sd[mi].toFixed(mdec(s))+(ms.basis==="daily"?" over "+ms.n[mi]+" days with data":""),mtip);
+  }
+  mtip.style.display="block";
+  var wr=hmWrap.getBoundingClientRect(), tr=td.getBoundingClientRect(), tw=mtip.offsetWidth;
+  var left=tr.left-wr.left+hmWrap.scrollLeft+tr.width/2-tw/2; left=Math.max(4,Math.min(left,hmWrap.scrollWidth-tw-4));
+  mtip.style.left=left+"px"; mtip.style.top=(tr.bottom-wr.top+6)+"px";
+}
+function renderMonths(){
+  var vis=visibleSeries(), idx=[]; D.months.forEach(function(m,i){if(monthInRange(m))idx.push(i);});
+  var narrow=(hmWrap.clientWidth||window.innerWidth)<700;
+  Array.prototype.slice.call(hmWrap.children).forEach(function(c){if(c!==mtip)hmWrap.removeChild(c);});
+  mtip.style.display="none";
+  var tb=h("table","heat"+(narrow?" tr":""),null,hmWrap); tb.setAttribute("aria-label","Monthly averages coloured by distance from your own average");
+  function dirGlyph(t){return t==="up"?"▲":(t==="down"?"▼":"◆");}
+  function relGlyph(r){return r.indexOf("together")===0?"=":(r==="opposite"?"≠":"?");}
+  function wGlyph(w){return w==="better"?"▲":(w==="worse"?"▼":"◆");}
+  function dataCell(parent,s,mi){
+    var m=D.months[mi], ms=D.mseries[s.key], v=ms.mean[mi], td=h("td","c",null,parent);
+    td.dataset.m=mi; td.dataset.k=s.key;
+    if(v===null){td.classList.add("miss");td.textContent="–";td.setAttribute("aria-label",m.label+", "+s.label+": no data");}
+    else{
+      var z=ms.z[mi], zo=s.group==="wellness"?orient(s,z):z, c=zColor(zo);
+      td.style.backgroundColor=c.bg; td.style.color=c.fg; td.textContent=fmtNum(v,s.dec>0?s.dec:(Math.abs(v)<100?1:0));
+      if(Math.abs(z)>=1){var g=h("span","g",zo>=0?"▲":"▼",td);g.setAttribute("aria-hidden","true");}
+      if(m.partial)td.classList.add("part");
+      td.setAttribute("aria-label",m.label+", "+s.label+": "+fmtNum(v,mdec(s))+" "+s.short_unit+", "+Math.abs(z).toFixed(1)+" SD "+(z>=0?"above":"below")+" your average"+(m.partial?" (partial month)":""));
+    }
+    td.addEventListener("pointerenter",function(){showMTip(td);}); td.addEventListener("pointerdown",function(){showMTip(td);});
+    td.addEventListener("pointerleave",function(ev){if(ev.pointerType==="mouse")mtip.style.display="none";});
+  }
+  function strip(parent,mi,kind){
+    var d=D.mdir[D.months[mi].id], td=h("td","c s",null,parent);
+    if(!d){td.textContent="–";td.classList.add("miss");td.setAttribute("aria-label",D.months[mi].label+": first month, no previous month to compare");return;}
+    var txt,lab;
+    if(kind==="t"){txt=dirGlyph(d.t==="mixed/flat"?"mixed":d.t);lab="training "+d.t;}
+    else if(kind==="w"){txt=wGlyph(d.w);lab=d.nb+" of "+d.nm+" wellness measures better, "+d.nw+" worse ("+d.w+")";}
+    else{txt=relGlyph(d.rel);lab=d.rel;td.classList.add(d.rel.indexOf("together")===0?"rel-t":(d.rel==="opposite"?"rel-o":"x"));}
+    td.textContent=txt; td.setAttribute("aria-label",D.months[mi].label+": "+lab);
+    if(D.months[mi].partial||d.part)td.classList.add("part");
+    td.title=lab;
+  }
+  if(!narrow){
+    var thead=h("thead",null,null,tb), hr=h("tr",null,null,thead); h("th","rl","",hr);
+    idx.forEach(function(mi){var m=D.months[mi],th=h("th","ch",null,hr);th.appendChild(document.createTextNode(m.short+(m.partial?"*":"")));th.appendChild(document.createElement("br"));th.appendChild(document.createTextNode("'"+m.yr));});
+    var body=h("tbody",null,null,tb), last=null;
+    vis.forEach(function(s){
+      if(s.group!==last){var gr=h("tr",null,null,body),gh=h("th","gh",s.group==="training"?"Training (per week)":"Wellness",gr);gh.colSpan=idx.length+1;last=s.group;}
+      var r=h("tr",null,null,body); h("th","rl",s.label,r); idx.forEach(function(mi){dataCell(r,s,mi);});
+    });
+    var gr2=h("tr",null,null,body),gh2=h("th","gh","Change vs previous month",gr2);gh2.colSpan=idx.length+1;
+    [["t","Training (hours + load)"],["w","Wellness (8 measures)"],["r","Together or opposite?"]].forEach(function(k){
+      var r=h("tr",null,null,body);h("th","rl",k[1],r);idx.forEach(function(mi){strip(r,mi,k[0]);});
+    });
+  } else {
+    var thead2=h("thead",null,null,tb), hr2=h("tr",null,null,thead2); h("th","rl","Month",hr2);
+    vis.forEach(function(s){var th=h("th","ch",s.label,hr2);th.title=s.label+" ("+s.short_unit+")";});
+    [["t","Training"],["w","Wellness"],["r","Link"]].forEach(function(k){h("th","ch",k[1],hr2);});
+    var body2=h("tbody",null,null,tb);
+    idx.forEach(function(mi){
+      var m=D.months[mi],r=h("tr",null,null,body2); h("th","rl",m.label+(m.partial?"*":""),r);
+      vis.forEach(function(s){dataCell(r,s,mi);});
+      strip(r,mi,"t");strip(r,mi,"w");strip(r,mi,"r");
+    });
+  }
+  var lg=$("mLegend"); lg.textContent="";
+  var better=state.cmode==="better";
+  var a=h("span",null,null,lg); var sc=h("i","scale",null,a); sc.style.background="linear-gradient(90deg,rgb("+ORG.join(",")+"),rgb("+MID.join(",")+"),rgb("+BLUE.join(",")+"))";
+  h("span",null,"−2 SD → your average → +2 SD ("+(better?"orange = worse / below, blue = better / above":"orange = below, blue = above")+")",a);
+  var b=h("span",null,null,lg);h("i","sw part",null,b);h("span",null,"Partial month (*)",b);
+  var c=h("span",null,null,lg);h("i","sw nod",null,c);h("span",null,"No data",c);
+  h("span",null,"▲▼ in a cell corner = 1 SD or more from your average",lg);
+  h("span",null,"Bottom rows: ▲ up/better, ▼ down/worse, ◆ mixed; = together, ≠ opposite, ? unclear",lg);
+  var tg=0,op=0,un=0; idx.forEach(function(mi){var d=D.mdir[D.months[mi].id];if(!d)return;if(d.rel.indexOf("together")===0)tg++;else if(d.rel==="opposite")op++;else un++;});
+  $("mCounts").textContent="In the months shown: "+tg+" together, "+op+" opposite, "+un+" unclear. Training rows always show above/below your average"+(better?"; the colour setting changes only the wellness rows.":".");
+}
+$("cNeutral").addEventListener("click",function(){state.cmode="neutral";$("cNeutral").setAttribute("aria-pressed","true");$("cBetter").setAttribute("aria-pressed","false");refresh();});
+$("cBetter").addEventListener("click",function(){state.cmode="better";$("cNeutral").setAttribute("aria-pressed","false");$("cBetter").setAttribute("aria-pressed","true");refresh();});
+
+// ================= RELATIONSHIPS =================
+function linDetrend(arr){
+  var xs=[],ys=[]; arr.forEach(function(v,i){if(v!==null){xs.push(i);ys.push(v);}});
+  var n=xs.length,mx=xs.reduce(function(a,b){return a+b;},0)/n,my=ys.reduce(function(a,b){return a+b;},0)/n,sxy=0,sxx=0;
+  for(var i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}
+  var b=sxy/sxx,a=my-b*mx; return arr.map(function(v,i){return v===null?null:v-(a+b*i);});
+}
+function median(a){var s=a.slice().sort(function(x,y){return x-y;}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function theilSen(pts){
+  var sl=[];for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){var dx=pts[j].x-pts[i].x;if(dx!==0)sl.push((pts[j].y-pts[i].y)/dx);}
+  if(!sl.length)return null; var b=median(sl),a=median(pts.map(function(p){return p.y-b*p.x;})); return {a:a,b:b};
+}
+var rel={points:[],pairKey:""};
+function relPoints(){
+  var r=state.rel, tS=byKey[r.t].values, wS=byKey[r.w].values;
+  if(r.detr==="lin"){tS=linDetrend(tS);wS=linDetrend(wS);}
+  var pts=[];
+  for(var i=0;i<N;i++){
+    var j=r.mode==="same"?i:i+1; if(j>=N)continue;
+    var x=tS[i],y=wS[j]; if(x===null||y===null)continue;
+    if(r.mode==="partial"&&wS[i]===null)continue;
+    pts.push({i:i,x:x,y:y});
+  }
+  return pts;
+}
+function strengthWord(r){var a=Math.abs(r);return a<0.1?"negligible":(a<0.3?"small":(a<0.5?"moderate":"large"));}
+function relStat(t,w){var st=D.stats[state.rel.mode][state.rel.detr][t+"|"+w];return st?{rho:st[0],lo:st[1],hi:st[2],q:st[3],n:st[4]}:null;}
+function verdict(st){
+  var ex=st.lo>0||st.hi<0;
+  if(ex&&st.q<0.05) return {t:"Supported after allowing for 32 comparisons (still descriptive, not causal).",k:"✓"};
+  if(ex) return {t:"Suggestive only: the 95% range excludes 0, but not after allowing for 32 comparisons.",k:"◆"};
+  return {t:"No clear relationship: the 95% range includes 0, so \"no relationship\" cannot be ruled out.",k:"○"};
+}
+function renderRelations(){
+  var r=state.rel; rel.points=relPoints(); rel.pairKey=r.t+"|"+r.w;
+  var st=relStat(r.t,r.w), tS=byKey[r.t], wS=byKey[r.w];
+  var svg=$("scatter"); svg.textContent="";
+  var W=Math.min(560,$("scWrap").clientWidth||360), H=Math.round(Math.min(380,Math.max(260,W*0.78)));
+  svg.setAttribute("width",W); svg.setAttribute("height",H);
+  var ml=56,mr=12,mt=10,mb=44,pw=W-ml-mr,ph=H-mt-mb, pts=rel.points;
+  var detr=r.detr==="lin";
+  var xl=tS.label+" ("+tS.short_unit+(detr?", difference from long-term trend":"")+")";
+  var yl=wS.label+(r.mode==="same"?"":" next week")+" ("+wS.short_unit+(detr?", vs trend":"")+")";
+  if(!pts.length){var t0=el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":13,fill:"#566070"},svg);t0.textContent="Not enough data for this pair";}
+  else{
+    var xs=pts.map(function(p){return p.x;}),ys=pts.map(function(p){return p.y;});
+    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    var px=(x1-x0||1)*0.06,py=(y1-y0||1)*0.08; x0-=px;x1+=px;y0-=py;y1+=py;
+    var X=function(v){return ml+(v-x0)/(x1-x0)*pw;}, Y=function(v){return mt+(1-(v-y0)/(y1-y0))*ph;};
+    var nx=niceTicks(x0,x1),ny=niceTicks(y0,y1),dx=tickDec(nx.step),dy=tickDec(ny.step);
+    nx.ticks.forEach(function(v){el("line",{x1:X(v),x2:X(v),y1:mt,y2:mt+ph,stroke:"#e9edef"},svg);var tx=el("text",{x:X(v),y:mt+ph+15,"text-anchor":"middle","font-size":11,fill:"#566070"},svg);tx.textContent=fmtNum(v,dx);});
+    ny.ticks.forEach(function(v){el("line",{x1:ml,x2:ml+pw,y1:Y(v),y2:Y(v),stroke:"#e9edef"},svg);var tx=el("text",{x:ml-6,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"#566070"},svg);tx.textContent=fmtNum(v,dy);});
+    if(detr){ if(x0<0&&x1>0)el("line",{x1:X(0),x2:X(0),y1:mt,y2:mt+ph,stroke:"#aab3ba","stroke-dasharray":"2 3"},svg); if(y0<0&&y1>0)el("line",{x1:ml,x2:ml+pw,y1:Y(0),y2:Y(0),stroke:"#aab3ba","stroke-dasharray":"2 3"},svg); }
+    var ts=theilSen(pts); if(ts){el("line",{x1:X(x0),x2:X(x1),y1:Y(ts.a+ts.b*x0),y2:Y(ts.a+ts.b*x1),stroke:"#566070","stroke-width":2,"stroke-dasharray":"6 4"},svg);}
+    var all=state.from===0&&state.to===N-1, gp=el("g",{},svg);
+    pts.forEach(function(p){
+      var c=mix([195,217,230],[28,79,107],p.i/(N-1));
+      el("circle",{cx:X(p.x),cy:Y(p.y),r:5,fill:"rgb("+c.join(",")+")",stroke:"#fff","stroke-width":1.2,opacity:(all||(p.i>=state.from&&p.i<=state.to))?1:0.25},gp);
+    });
+    var hitr=el("rect",{x:ml,y:mt,width:pw,height:ph,fill:"transparent"},svg);
+    var hl=el("circle",{r:8,fill:"none",stroke:"#1f2937","stroke-width":2,display:"none"},svg);
+    function nearest(ev){var rc=svg.getBoundingClientRect(),mx=ev.clientX-rc.left,my=ev.clientY-rc.top,best=null,bd=1e9;
+      pts.forEach(function(p){var d=Math.hypot(X(p.x)-mx,Y(p.y)-my);if(d<bd){bd=d;best=p;}}); return bd<=28?{p:best,X:X(best.x),Y:Y(best.y)}:null;}
+    function showS(n){
+      var stp=$("stip"); if(!n){stp.style.display="none";hl.setAttribute("display","none");return;}
+      hl.setAttribute("cx",n.X);hl.setAttribute("cy",n.Y);hl.setAttribute("display","");
+      stp.textContent=""; var wk=weeks[n.p.i];
+      h("div","d","Week of "+fmtD(wk)+(r.mode==="same"?"":" → wellness the following week"),stp);
+      var rw=h("div","r",null,stp);h("span","v",fmtNum(n.p.x,tS.dec+(detr?1:0)),rw);h("span","n",tS.label+(detr?" (vs trend)":" ("+tS.short_unit+")"),rw);
+      var rw2=h("div","r",null,stp);h("span","v",fmtNum(n.p.y,wS.dec+(detr?1:0)),rw2);h("span","n",wS.label+(detr?" (vs trend)":" ("+wS.short_unit+")"),rw2);
+      stp.style.display="block"; var tw=stp.offsetWidth; var left=n.X+14; if(left+tw>W)left=n.X-tw-14; stp.style.left=Math.max(4,left)+"px"; stp.style.top=Math.max(4,n.Y-30)+"px";
+    }
+    hitr.addEventListener("pointermove",function(ev){showS(nearest(ev));}); hitr.addEventListener("pointerdown",function(ev){showS(nearest(ev));});
+    hitr.addEventListener("pointerleave",function(ev){if(ev.pointerType==="mouse")showS(null);});
+    var xt=el("text",{x:ml+pw/2,y:H-6,"text-anchor":"middle","font-size":12,fill:"#1f2937"},svg);xt.textContent=xl;
+    var yt=el("text",{x:14,y:mt+ph/2,"text-anchor":"middle","font-size":12,fill:"#1f2937",transform:"rotate(-90 14 "+(mt+ph/2)+")"},svg);yt.textContent=yl;
+    var ki=-1;
+    svg.onkeydown=function(ev){
+      if(ev.key!=="ArrowLeft"&&ev.key!=="ArrowRight")return; ev.preventDefault();
+      ki=Math.max(0,Math.min(pts.length-1,ki<0?pts.length-1:ki+(ev.key==="ArrowRight"?1:-1)));
+      var p=pts[ki]; showS({p:p,X:X(p.x),Y:Y(p.y)});
+      $("live2").textContent="Week of "+fmtD(weeks[p.i])+": "+tS.label+" "+fmtNum(p.x,2)+", "+wS.label+" "+fmtNum(p.y,2);
+    };
+  }
+  $("scNote").textContent = r.mode==="partial"
+    ? "The plot shows next-week pairs; the ρ on the right additionally holds this week's "+wS.label.toLowerCase()+" fixed, so it will not match the cloud exactly."
+    : (detr?"Each series has its slow long-term drift removed, so the plot shows weeks that were higher or lower than their own trend.":"Raw weekly values: both series may share a slow drift over time, which can create or hide a relationship.");
+  var sb=$("statbox"); sb.textContent="";
+  var nUsed=pts.length;
+  h("div","note","Training: "+tS.label+"  ·  Wellness: "+wS.label+(r.mode==="same"?" (same week)":(r.mode==="next"?" (following week)":" (following week, this week's wellness held fixed)")),sb);
+  if(!st){h("p",null,"No statistics for this pair.",sb);}
+  else{
+    h("div","big","ρ = "+fmtNum(st.rho,2),sb);
+    h("div",null,"95% range "+fmtNum(st.lo,2)+" to "+fmtNum(st.hi,2)+"  ·  "+strengthWord(st.rho)+" "+(st.rho>=0?"positive":"negative")+" association",sb);
+    var bw=Math.max(240,sb.clientWidth-26), cs=el("svg",{width:bw,height:46,role:"img","aria-label":"Range bar from minus 1 to plus 1 showing the estimate and its 95% range"},null);
+    var bx=function(v){return 10+(v+1)/2*(bw-20);};
+    el("line",{x1:bx(-1),x2:bx(1),y1:22,y2:22,stroke:"#cfd5d9","stroke-width":2},cs);
+    [-1,-0.5,0,0.5,1].forEach(function(v){el("line",{x1:bx(v),x2:bx(v),y1:v===0?10:17,y2:v===0?34:27,stroke:v===0?"#1f2937":"#8a95a0"},cs);var tx=el("text",{x:bx(v),y:44,"text-anchor":"middle","font-size":11,fill:"#566070"},cs);tx.textContent=(v>0?"+":(v<0?"−":""))+Math.abs(v);});
+    el("line",{x1:bx(st.lo),x2:bx(st.hi),y1:22,y2:22,stroke:"#2a6f97","stroke-width":6,"stroke-linecap":"round"},cs);
+    el("circle",{cx:bx(st.rho),cy:22,r:6,fill:"#fff",stroke:"#1f2937","stroke-width":2.5},cs);
+    sb.appendChild(cs);
+    var v=verdict(st); h("div","verdict",v.k+" "+v.t,sb);
+    h("span","badge","n = "+nUsed+" weeks",sb);
+    if(nUsed<60) h("span","badge","▫ Few data points ("+nUsed+" weeks)",sb);
+    h("span","badge","adjusted q = "+(st.q===null?"n/a":st.q.toFixed(3)),sb);
+    var rb=D.rob[r.t+"|"+r.w];
+    if(rb){
+      var dt=document.createElement("details");sb.appendChild(dt);h("summary",null,"Does it hold up under other choices? (same week)",dt);
+      var tb=h("table",null,null,dt); tb.style.marginTop="6px";
+      D.robcols.forEach(function(c){var tr=h("tr",null,null,tb);h("td","l",c[1],tr);h("td",null,rb[c[0]]===null?"–":fmtNum(rb[c[0]],2),tr);});
+      h("p","note","Survives every check with a clear, corrected result: "+(rb.survives?"yes":"no")+". A pair that changes size or sign across reasonable choices is fragile.",dt);
+    }
+    h("p","note","32 pairs were tested. With that many comparisons, one or two ranges can miss 0 by chance alone, which is why the adjusted q matters. This is descriptive for one person; it cannot show cause and effect.",sb);
+  }
+  renderGrid();
+  buildRelTable();
+}
+function renderGrid(){
+  var gw=$("gridWrap"); gw.textContent="";
+  var tb=h("table","grid",null,gw), hr=h("tr",null,null,h("thead",null,null,tb)); h("th","rl","",hr);
+  D.wkeys.forEach(function(w){h("th","ch",byKey[w].label,hr);});
+  var body=h("tbody",null,null,tb);
+  D.tkeys.forEach(function(t){
+    var r=h("tr",null,null,body); h("th","rl",byKey[t].label,r);
+    D.wkeys.forEach(function(w){
+      var st=D.stats[state.rel.mode][state.rel.detr][t+"|"+w], td=h("td",null,null,r), b=h("button",null,null,td); b.type="button";
+      var c=zColor(st[0]/0.3); b.style.backgroundColor=c.bg; b.style.color=c.fg;
+      var ex=st[1]>0||st[2]<0, sup=ex&&st[3]<0.05, few=(w==="hrv_reliable")||st[4]<60;
+      b.textContent=fmtNum(st[0],2)+(sup?" ✓":(ex?" ◆":""))+(few?" ▫":"");
+      b.setAttribute("aria-pressed",String(t===state.rel.t&&w===state.rel.w));
+      b.setAttribute("aria-label",byKey[t].label+" and "+byKey[w].label+": rho "+fmtNum(st[0],2)+", 95% range "+fmtNum(st[1],2)+" to "+fmtNum(st[2],2)+(sup?", supported after correction":(ex?", range excludes zero before correction":", range includes zero"))+(few?", fewer data points":""));
+      b.addEventListener("click",function(){state.rel.t=t;state.rel.w=w;$("selT").value=t;$("selW").value=w;renderRelations();});
+    });
+  });
+  var lg=$("gLegend"); lg.textContent="";
+  var a=h("span",null,null,lg);var sc=h("i","scale",null,a);sc.style.background="linear-gradient(90deg,rgb("+ORG.join(",")+"),rgb("+MID.join(",")+"),rgb("+BLUE.join(",")+"))";h("span",null,"ρ −0.3 → 0 → +0.3 (colour saturates beyond)",a);
+}
+function buildRelTable(){
+  var tb=$("relTable"); tb.textContent=""; var r=state.rel,tS=byKey[r.t],wS=byKey[r.w];
+  var thead=h("thead",null,null,tb),tr=h("tr",null,null,thead);
+  h("th","l","Week starting",tr);h("th",null,tS.label+(r.detr==="lin"?" (vs trend)":""),tr);h("th",null,wS.label+(r.mode==="same"?"":" next week")+(r.detr==="lin"?" (vs trend)":""),tr);
+  var body=h("tbody",null,null,tb); rel.points.forEach(function(p){var rw=h("tr",null,null,body);h("td",null,iso(weeks[p.i]),rw);h("td",null,fmtNum(p.x,2),rw);h("td",null,fmtNum(p.y,2),rw);});
+}
+$("relTableDetails").addEventListener("toggle",buildRelTable);
+var selT=$("selT"),selW=$("selW");
+D.tkeys.forEach(function(k){var o=h("option",null,byKey[k].label,selT);o.value=k;});
+D.wkeys.forEach(function(k){var o=h("option",null,byKey[k].label,selW);o.value=k;});
+selT.value=state.rel.t; selW.value=state.rel.w;
+selT.addEventListener("change",function(){state.rel.t=selT.value;renderRelations();});
+selW.addEventListener("change",function(){state.rel.w=selW.value;renderRelations();});
+document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){state.rel.mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});renderRelations();});});
+document.querySelectorAll("[data-detr]").forEach(function(b){b.addEventListener("click",function(){state.rel.detr=b.dataset.detr;document.querySelectorAll("[data-detr]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});renderRelations();});});
+
+// ================= start =================
+window.__dash={state:state,D:D,render:refresh,rel:rel};   // test hook only
+buildChips(); buildStretchTable(); syncDates(); refresh();
+var rafId=null, lastW=document.querySelector(".wrap").clientWidth;
+function onResize(){var w=document.querySelector(".wrap").clientWidth;if(w===lastW)return;lastW=w;if(rafId)cancelAnimationFrame(rafId);rafId=requestAnimationFrame(refresh);}
+if(window.ResizeObserver){new ResizeObserver(onResize).observe(document.querySelector(".wrap"));}else window.addEventListener("resize",onResize);
+})();
+</script>
+</body>
+</html>

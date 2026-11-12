@@ -58,3 +58,15 @@ def read_activities() -> list:
 def epoch_ms_to_date(s: pd.Series) -> pd.Series:
     """Epoch-ms -> naive date. For Garmin '...Local' stamps this yields local wall-clock time."""
     return pd.to_datetime(s, unit="ms").dt.normalize()
+
+
+# ---------------------------------------------------------------- measures used in Step 2
+# training-side measures (daily column -> label). Weekly table uses the same names.
+TRAIN = {"sessions": "Sessions", "sessions_ge10min": "Sessions >=10 min", "train_hours": "Training hours",
+         "train_load": "Training load", "vo2max": "VO2max"}
+# wellness measures: column -> (label, orientation). orientation +1: higher = better, -1: lower = better.
+WELL = {"sleep_hours": ("Sleep hours", +1), "sleep_score": ("Sleep score", +1),
+        "sleep_stress": ("Sleep stress", -1), "stress_avg": ("Daily stress", -1),
+        "rhr": ("Resting HR", -1), "hrv_reliable": ("HRV (non-onboarding)", +1),
+        "bb_high": ("Body Battery high", +1), "bb_wake": ("Body Battery at wake", +1)}
+# 'better' is a convenience orientation for summarising, not a clinical judgement.

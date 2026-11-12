@@ -211,7 +211,8 @@ chk("Nights with a score but no stage split (no REM)", f"{len(nostage)}; median 
 sh = d[d.sleep_hours < 4]
 chk("Nights < 4 h asleep (with stages)", f"{len(sh)}; median score {sh.sleep_score.median():.0f}", "kept; real short sleeps or partial wear")
 cyc = acts[acts.activity_group == "cycling"]
-chk("Cycling sessions shorter than 10 min", f"{(cyc.hours < 10/60).mean():.0%} of {len(cyc)}; median {cyc.hours.median()*60:.0f} min (since Apr-2026 about 9-15 min)",
+_cm = cyc[cyc.date >= "2026-04-01"].groupby(cyc.date.dt.to_period("M")).hours.median() * 60
+chk("Cycling sessions shorter than 10 min", f"{(cyc.hours < 10/60).mean():.0%} of {len(cyc)}; overall median {cyc.hours.median()*60:.0f} min; monthly medians Apr-Nov 2026: {_cm.min():.0f}-{_cm.max():.0f} min",
     "session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided")
 chk("HRV days flagged ONBOARDING / UNKNOWN / BELOW / IN_RANGE / ABOVE", "; ".join(f"{k} {v}" for k, v in d.hrv_status.value_counts().items()), "see HRV note")
 chk("SpO2 and skin-temperature values present", "0 of 408 daily records have a value (keys exist, values absent)", "empty, as you said")
@@ -257,7 +258,7 @@ A = [
     ("HRV starts Sep 2025", f"first value {hrv_first.date()}; {int(d.hrv.count())} values; {int((d.hrv_status=='ONBOARDING').sum())} ONBOARDING days ({onb.min().date()} to {onb.max().date()}); 2 records without a value", "RIGHT; onboarding is only the first 18 days (2.5 weeks), so the baseline issue is smaller than feared"),
     ("SpO2 and skin temperature empty", "no values in any of 408 records", "RIGHT"),
     ("Acute load calendarDate is epoch ms", f"yes; also {ac_pf.groupby('key').size().gt(1).sum()} of {ac_pf.key.nunique()} days have multiple snapshots", "RIGHT; extra finding: need last-snapshot-per-day rule"),
-    ("19 months of data", f"{n_months} calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial", "WRONG: 20 calendar months, and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th)"),
+    ("19 months of data", f"{n_months} calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial", f"ROUGHLY RIGHT in elapsed time ({(d.index.max() - d.index.min()).days / 30.44:.1f} months), but the data touches 20 calendar months and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th)"),
     ("Nov-2026 is partial", f"{int(mdays.iloc[-1])} days of data", "RIGHT (and so is Apr-2025, {} days)".format(int(mdays.iloc[0]))),
     ("Volume rose from April 2026", f"hours/week: May-25..Mar-26 median {pre.median():.1f} vs Apr-26..Oct-26 median {post.median():.1f}; sessions/week {mv.loc['2025-05':'2026-03','sessions_per_week'].median():.1f} vs {mv.loc['2026-04':'2026-10','sessions_per_week'].median():.1f}", "PARTLY: sessions/week jumped in Apr-26 (17.7) but fell back in May (6.8) and rose again from Jun-26; hours and load per week only rose from Jul-26. An earlier session burst occurred Oct-Nov 2025 (10.6, 15.2/wk) with no hours rise. Most of the extra sessions are very short rides"),
     ("Cycling dominates", f"cycling (incl. indoor): {share.loc['cycling','sessions']:.0f}% of sessions, {share.loc['cycling','hours']:.0f}% of hours, {share.loc['cycling','load']:.0f}% of load; share of sessions was ~3-26% in most months of 2025 and 57-78% from Jun-2026", "PARTLY: true for session COUNT and only since Oct-2025 (and Jun-2026 onward); by hours strength leads overall, by load running leads (54%)"),

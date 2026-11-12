@@ -17,6 +17,6 @@ Activities > 4 h or load > 250,1 / 2,"long rides, kept"
 Days with sessions but zero load,0,OK (the one load-less indoor ride shares its day with other sessions)
 Nights with a score but no stage split (no REM),"31; median window 3.5 h, median score 35","fragmentary/short nights, NOT random: dropping them biases sleep hours up -> use sleep_hours_all as robustness"
 Nights < 4 h asleep (with stages),17; median score 45,kept; real short sleeps or partial wear
-Cycling sessions shorter than 10 min,57% of 444; median 9 min (since Apr-2026 about 9-15 min),session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided
+Cycling sessions shorter than 10 min,57% of 444; overall median 9 min; monthly medians Apr-Nov 2026: 5-9 min,session counts are inflated by very short rides -> prefer hours/load; sessions_ge10min provided
 HRV days flagged ONBOARDING / UNKNOWN / BELOW / IN_RANGE / ABOVE,IN_RANGE 367; ONBOARDING 18; BELOW 15; ABOVE 6; UNKNOWN 2,see HRV note
 SpO2 and skin-temperature values present,"0 of 408 daily records have a value (keys exist, values absent)","empty, as you said"

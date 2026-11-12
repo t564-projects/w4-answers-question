@@ -1,0 +1,194 @@
+check,ok,detail
+week list matches weekly.csv,True,83 weeks
+all embedded values equal weekly.csv,True,"1079 values compared, 0 mismatches"
+tooltip date week 0,True,Week of 7 Apr 2025 – 13 Apr 2025
+tooltip train_hours week 0,True,expect 2.8
+tooltip train_load week 0,True,expect 204
+tooltip sessions_ge10min week 0,True,expect 5
+tooltip sessions week 0,True,expect 6
+tooltip vo2max week 0,True,expect 43
+tooltip sleep_hours week 0,True,expect 7.9
+tooltip sleep_score week 0,True,expect 69.6
+tooltip sleep_stress week 0,True,expect 23.3
+tooltip stress_avg week 0,True,expect 35.4
+tooltip rhr week 0,True,expect 60.3
+tooltip hrv_reliable week 0,True,expect no data
+tooltip bb_high week 0,True,expect 71.6
+tooltip bb_wake week 0,True,expect 70.0
+tooltip date week 12,True,Week of 30 Jun 2025 – 6 Jul 2025
+tooltip train_hours week 12,True,"expect 5.7, avg 4.3"
+tooltip train_load week 12,True,"expect 738, avg 512"
+tooltip sessions_ge10min week 12,True,"expect 8, avg 6"
+tooltip sessions week 12,True,"expect 9, avg 8"
+tooltip vo2max week 12,True,"expect 41, avg 41"
+tooltip sleep_hours week 12,True,"expect 7.3, avg 6.8"
+tooltip sleep_score week 12,True,"expect 73.0, avg 70.4"
+tooltip sleep_stress week 12,True,"expect 21.3, avg 18.8"
+tooltip stress_avg week 12,True,"expect 32.6, avg 31.5"
+tooltip rhr week 12,True,"expect 59.1, avg 58.3"
+tooltip hrv_reliable week 12,True,expect no data
+tooltip bb_high week 12,True,"expect 73.6, avg 72.7"
+tooltip bb_wake week 12,True,"expect 73.4, avg 71.8"
+drawn point height train_hours week 12,True,dot 74.7px vs expected 74.7px
+drawn point height train_load week 12,True,dot 38.8px vs expected 38.8px
+drawn point height sessions_ge10min week 12,True,dot 65.1px vs expected 65.1px
+drawn point height sessions week 12,True,dot 68.9px vs expected 68.9px
+drawn point height vo2max week 12,True,dot 82.4px vs expected 82.4px
+drawn point height sleep_hours week 12,True,dot 42.6px vs expected 42.6px
+drawn point height sleep_score week 12,True,dot 46.9px vs expected 46.9px
+drawn point height sleep_stress week 12,True,dot 56.9px vs expected 56.9px
+drawn point height stress_avg week 12,True,dot 57.9px vs expected 57.9px
+drawn point height rhr week 12,True,dot 35.5px vs expected 35.5px
+drawn point height bb_high week 12,True,dot 40.8px vs expected 40.8px
+drawn point height bb_wake week 12,True,dot 41.2px vs expected 41.2px
+tooltip date week 40,True,Week of 12 Jan 2026 – 18 Jan 2026
+tooltip train_hours week 40,True,"expect 4.3, avg 5.0"
+tooltip train_load week 40,True,"expect 270, avg 292"
+tooltip sessions_ge10min week 40,True,"expect 8, avg 7"
+tooltip sessions week 40,True,"expect 10, avg 8"
+tooltip vo2max week 40,True,"expect 44, avg 44"
+tooltip sleep_hours week 40,True,"expect 7.3, avg 7.1"
+tooltip sleep_score week 40,True,"expect 71.3, avg 70.9"
+tooltip sleep_stress week 40,True,"expect 21.7, avg 20.0"
+tooltip stress_avg week 40,True,"expect 37.6, avg 37.3"
+tooltip rhr week 40,True,"expect 59.1, avg 58.8"
+tooltip hrv_reliable week 40,True,"expect 50.4, avg 53.6"
+tooltip bb_high week 40,True,"expect 65.7, avg 64.8"
+tooltip bb_wake week 40,True,"expect 65.6, avg 66.4"
+drawn point height train_hours week 40,True,dot 72.3px vs expected 72.3px
+drawn point height train_load week 40,True,dot 61.8px vs expected 61.8px
+drawn point height sessions_ge10min week 40,True,dot 60.0px vs expected 60.0px
+drawn point height sessions week 40,True,dot 66.5px vs expected 66.5px
+drawn point height vo2max week 40,True,dot 33.1px vs expected 33.1px
+drawn point height sleep_hours week 40,True,dot 33.7px vs expected 33.7px
+drawn point height sleep_score week 40,True,dot 45.7px vs expected 45.7px
+drawn point height sleep_stress week 40,True,dot 52.0px vs expected 52.0px
+drawn point height stress_avg week 40,True,dot 31.8px vs expected 31.8px
+drawn point height rhr week 40,True,dot 32.6px vs expected 32.6px
+drawn point height hrv_reliable week 40,True,dot 58.2px vs expected 58.2px
+drawn point height bb_high week 40,True,dot 50.4px vs expected 50.4px
+drawn point height bb_wake week 40,True,dot 47.6px vs expected 47.6px
+tooltip date week 66,True,Week of 13 Jul 2026 – 19 Jul 2026
+tooltip train_hours week 66,True,"expect 6.0, avg 7.1"
+tooltip train_load week 66,True,"expect 392, avg 515"
+tooltip sessions_ge10min week 66,True,"expect 10, avg 11"
+tooltip sessions week 66,True,"expect 10, avg 16"
+tooltip vo2max week 66,True,"expect 43, avg 43"
+tooltip sleep_hours week 66,True,"expect 6.4, avg 6.2"
+tooltip sleep_score week 66,True,"expect 74.7, avg 68.0"
+tooltip sleep_stress week 66,True,"expect 17.3, avg 16.7"
+tooltip stress_avg week 66,True,"expect 32.6, avg 31.8"
+tooltip rhr week 66,True,"expect 57.4, avg 58.6"
+tooltip hrv_reliable week 66,True,"expect 54.2, avg 53.8"
+tooltip bb_high week 66,True,"expect 68.0, avg 72.7"
+tooltip bb_wake week 66,True,"expect 74.5, avg 72.3"
+drawn point height train_hours week 66,True,dot 64.0px vs expected 64.0px
+drawn point height train_load week 66,True,dot 38.5px vs expected 38.5px
+drawn point height sessions_ge10min week 66,True,dot 42.0px vs expected 42.0px
+drawn point height sessions week 66,True,dot 41.2px vs expected 41.2px
+drawn point height vo2max week 66,True,dot 51.0px vs expected 51.0px
+drawn point height sleep_hours week 66,True,dot 56.7px vs expected 56.7px
+drawn point height sleep_score week 66,True,dot 52.3px vs expected 52.3px
+drawn point height sleep_stress week 66,True,dot 65.2px vs expected 65.2px
+drawn point height stress_avg week 66,True,dot 56.4px vs expected 56.4px
+drawn point height rhr week 66,True,dot 33.8px vs expected 33.8px
+drawn point height hrv_reliable week 66,True,dot 57.4px vs expected 57.4px
+drawn point height bb_high week 66,True,dot 40.9px vs expected 40.9px
+drawn point height bb_wake week 66,True,dot 40.6px vs expected 40.6px
+tooltip date week 82,True,Week of 2 Nov 2026 – 8 Nov 2026
+tooltip train_hours week 82,True,"expect 7.3, avg 5.6"
+tooltip train_load week 82,True,"expect 497, avg 365"
+tooltip sessions_ge10min week 82,True,"expect 12, avg 8"
+tooltip sessions week 82,True,"expect 23, avg 14"
+tooltip vo2max week 82,True,"expect 44, avg 45"
+tooltip sleep_hours week 82,True,"expect 5.8, avg 5.7"
+tooltip sleep_score week 82,True,"expect 63.0, avg 66.2"
+tooltip sleep_stress week 82,True,"expect 18.0, avg 16.7"
+tooltip stress_avg week 82,True,"expect 33.9, avg 33.7"
+tooltip rhr week 82,True,"expect 59.4, avg 56.7"
+tooltip hrv_reliable week 82,True,"expect 51.1, avg 53.7"
+tooltip bb_high week 82,True,"expect 56.1, avg 63.6"
+tooltip bb_wake week 82,True,"expect 54.4, avg 62.1"
+drawn point height train_hours week 82,True,dot 69.9px vs expected 69.9px
+drawn point height train_load week 82,True,dot 54.2px vs expected 54.2px
+drawn point height sessions_ge10min week 82,True,dot 54.8px vs expected 54.8px
+drawn point height sessions week 82,True,dot 47.7px vs expected 47.7px
+drawn point height vo2max week 82,True,dot 24.1px vs expected 24.1px
+drawn point height sleep_hours week 82,True,dot 68.6px vs expected 68.6px
+drawn point height sleep_score week 82,True,dot 56.1px vs expected 56.1px
+drawn point height sleep_stress week 82,True,dot 65.1px vs expected 65.1px
+drawn point height stress_avg week 82,True,dot 48.0px vs expected 48.0px
+drawn point height rhr week 82,True,dot 45.6px vs expected 45.6px
+drawn point height hrv_reliable week 82,True,dot 57.8px vs expected 57.8px
+drawn point height bb_high week 82,True,dot 51.8px vs expected 51.8px
+drawn point height bb_wake week 82,True,dot 52.7px vs expected 52.7px
+trend text sessions,True,"(ρ 0.59, 95% range 0.31 to 0.73, 83 weeks)"
+trend text sessions_ge10min,True,"(ρ 0.35, 95% range 0.04 to 0.52, 83 weeks)"
+trend text train_hours,True,"(ρ 0.31, 95% range −0.04 to 0.53, 83 weeks)"
+trend text train_load,True,"(ρ −0.05, 95% range −0.38 to 0.21, 83 weeks)"
+trend text vo2max,True,"(ρ 0.64, 95% range 0.23 to 0.83, 83 weeks)"
+trend text sleep_hours,True,"(ρ −0.46, 95% range −0.62 to −0.16, 83 weeks)"
+trend text sleep_score,True,"(ρ −0.25, 95% range −0.45 to 0.01, 83 weeks)"
+trend text sleep_stress,True,"(ρ −0.10, 95% range −0.33 to 0.15, 83 weeks)"
+trend text stress_avg,True,"(ρ 0.13, 95% range −0.16 to 0.39, 83 weeks)"
+trend text rhr,True,"(ρ −0.09, 95% range −0.40 to 0.30, 83 weeks)"
+trend text hrv_reliable,True,"(ρ −0.02, 95% range −0.32 to 0.36, 57 weeks)"
+trend text bb_high,True,"(ρ −0.27, 95% range −0.49 to 0.01, 83 weeks)"
+trend text bb_wake,True,"(ρ −0.25, 95% range −0.47 to 0.03, 83 weeks)"
+stands text rendered,True,
+stands text rendered,True,
+stands text rendered,True,
+stands number 7.2,True,table 7.173
+stands number 6.0,True,table 5.982
+stands number 6.3,True,table 6.299
+stands number 6.2,True,table 6.166
+stretch table has 9 rows,True,9
+stretch 1 hours z,True,−0.18 / – vs −0.18 / –
+stretch 1 load z,True,−0.00 / – vs −0.00 / –
+stretch 1 start date,True,7 Apr 2025 – 18 May 2025
+stretch 1 direction,True,▲ improving (86% of 7 measures agree)
+stretch 2 hours z,True,+0.57 / −0.32 vs +0.57 / −0.32
+stretch 2 load z,True,+0.83 / +0.33 vs +0.83 / +0.33
+stretch 2 start date,True,26 May 2025 – 6 Jul 2025
+stretch 2 direction,True,▼ worsening (100% of 7 measures agree)
+stretch 3 hours z,True,−0.01 / −0.48 vs −0.01 / −0.48
+stretch 3 load z,True,+0.25 / +0.19 vs +0.25 / +0.19
+stretch 3 start date,True,8 Sep 2025 – 2 Nov 2025
+stretch 3 direction,True,▼ worsening (100% of 7 measures agree)
+stretch 4 hours z,True,+0.06 / +0.12 vs +0.06 / +0.12
+stretch 4 load z,True,−0.39 / +0.43 vs −0.39 / +0.43
+stretch 4 start date,True,13 Oct 2025 – 30 Nov 2025
+stretch 4 direction,True,▲ improving (100% of 8 measures agree)
+stretch 5 hours z,True,+0.11 / −0.20 vs +0.11 / −0.20
+stretch 5 load z,True,−0.28 / −0.05 vs −0.28 / −0.05
+stretch 5 start date,True,10 Nov 2025 – 28 Dec 2025
+stretch 5 direction,True,▼ worsening (100% of 8 measures agree)
+stretch 6 hours z,True,−0.19 / −0.06 vs −0.19 / −0.06
+stretch 6 load z,True,−0.84 / +0.09 vs −0.84 / +0.09
+stretch 6 start date,True,5 Jan 2026 – 1 Mar 2026
+stretch 6 direction,True,▲ improving (88% of 8 measures agree)
+stretch 7 hours z,True,−0.70 / +0.01 vs −0.70 / +0.01
+stretch 7 load z,True,−0.77 / −0.53 vs −0.77 / −0.53
+stretch 7 start date,True,23 Feb 2026 – 24 May 2026
+stretch 7 direction,True,▼ worsening (88% of 8 measures agree)
+stretch 8 hours z,True,+0.98 / −0.28 vs +0.98 / −0.28
+stretch 8 load z,True,+0.89 / −0.05 vs +0.89 / −0.05
+stretch 8 start date,True,29 Jun 2026 – 9 Aug 2026
+stretch 8 direction,True,▲ improving (100% of 8 measures agree)
+stretch 9 hours z,True,+0.87 / +1.11 vs +0.87 / +1.11
+stretch 9 load z,True,+0.44 / +0.88 vs +0.44 / +0.88
+stretch 9 start date,True,3 Aug 2026 – 27 Sep 2026
+stretch 9 direction,True,▼ worsening (100% of 8 measures agree)
+footnote bullets == disclaimer.md bullets,True,9
+no external URLs except SVG namespace,True,
+file does not contain '@gmail',True,
+file does not contain 'licafares',True,
+file does not contain 'Livia',True,
+file does not contain 'latitude',True,
+file does not contain 'longitude',True,
+file does not contain 'activityId',True,
+file does not contain 'hydration',True,
+file does not contain 'deviceId',True,
+file does not contain 'startLatitude',True,
+data keys are aggregate tables only,True,"['chg', 'mdir', 'meta', 'months', 'mseries', 'relstands', 'rob', 'robcols', 'series', 'stands', 'stats', 'stretches', 'tkeys', 'trends', 'weeks', 'wkeys']"
+no per-activity rows (max 83 values per series),True,

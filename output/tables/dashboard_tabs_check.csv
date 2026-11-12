@@ -1,0 +1,59 @@
+check,ok,detail
+heatmap has 13 x 20 cells,True,260
+every cell text equals monthly_summary.csv mean,True,0 mismatches of 260
+cell colour direction matches sign of z (neutral mode),True,0 mismatches
+partial-month hatching only on Apr 2025 / Nov 2026,True,0
+direction strips equal monthly_direction_summary.csv for all 20 months,True,0 months differ
+counts text (all months),True,"In the months shown: 8 together, 4 opposite, 7 unclear. Training rows "
+6-month range shows the right number of months,True,7 vs 7
+counts text recomputed for 6-month range,True,"In the months shown: 4 together, 1 opposite, 2 unclear. Training rows "
+better/worse mode flips colours for lower-is-better rows only,True,0 mismatches
+"month tooltip shows partial flag, value, SD, previous-month change",True,Nov 2026 (partial month: 12 days of data) | 5.8 h | Sleep hours | −2.2 SD below your average of 6.6 h | vs previous month: +0.1 (flat) | Spr
+scatter point counts equal the tables' n (128 plots),True,0 mismatches of 128
+Spearman rho recomputed from plotted points equals table rho (128 plots),True,0 mismatches of 128 (tolerance 0.005)
+"stat box rho, CI, q, n",True,Training: Training hours · Wellness: Daily stress (same week) | ρ = −0.34 | 95% range −0.55 to −0.08 · moderate negative association | −1 | −0.5 | 0 | +0.5 | +1
+verdict wording for CI-excludes-0 but q>=0.05,True,
+verdict wording for CI includes 0,True,
+few-data-points badge on HRV pair (57 weeks),True,
+grid cells (32 x 6 views) equal tables incl. markers,True,0 mismatches of 192
+robustness table values equal robustness_summary.csv,True,"['−0.28', '−0.34', '−0.32', '−0.35', '−0.26', '−0.34', '−0.34', '−0.34']"
+relationships 'what stands out' rendered,True,
+relationships 'what stands out' rendered,True,
+relationships 'what stands out' rendered,True,
+0 pairs supported,True,
+console errors on desktop,True,[]
+[desktop] arrow key switches to Months tab,True,
+[desktop] arrow key switches to Relationships tab,True,
+"[desktop] chips hidden on Relationships, range note shown",True,
+[desktop] grid click selects pair,True,
+[desktop] mode + trend toggles update stat box,True,
+[desktop] points table rows == plotted points,True,
+[desktop] scatter tooltip appears on nearest point,True,
+[desktop] range filter fades out-of-range points,True,45 faded
+[desktop] month cell tooltip,True,May 2026 3.3 h/wk Training hours −1.1 SD
+[desktop] no page-level horizontal overflow (Months),True,
+[desktop] no page-level horizontal overflow (Relationships),True,
+[desktop] timeline still renders after tab round-trip,True,
+[desktop] no console errors,True,[]
+[phone] arrow key switches to Months tab,True,
+[phone] arrow key switches to Relationships tab,True,
+"[phone] chips hidden on Relationships, range note shown",True,
+[phone] grid click selects pair,True,
+[phone] mode + trend toggles update stat box,True,
+[phone] points table rows == plotted points,True,
+[phone] scatter tooltip appears on nearest point,True,
+[phone] range filter fades out-of-range points,True,45 faded
+[phone] month cell tooltip,True,May 2026 3.3 h/wk Training hours −1.1 SD
+[phone] no page-level horizontal overflow (Months),True,
+[phone] no page-level horizontal overflow (Relationships),True,
+[phone] timeline still renders after tab round-trip,True,
+[phone] no console errors,True,[]
+no external URLs except SVG namespace,True,
+file does not contain '@gmail',True,
+file does not contain 'licafares',True,
+file does not contain 'Livia',True,
+file does not contain 'latitude',True,
+file does not contain 'longitude',True,
+file does not contain 'activityId',True,
+file does not contain 'hydration',True,
+file does not contain 'deviceId',True,

@@ -8,7 +8,7 @@ RPE/feel on ~2/3 of sessions,66.7%,RIGHT. RPE is stored x10 (10-100); feel in 0-
 HRV starts Sep 2025,first value 2025-09-18; 406 values; 18 ONBOARDING days (2025-09-18 to 2025-10-05); 2 records without a value,"RIGHT; onboarding is only the first 18 days (2.5 weeks), so the baseline issue is smaller than feared"
 SpO2 and skin temperature empty,no values in any of 408 records,RIGHT
 Acute load calendarDate is epoch ms,yes; also 437 of 586 days have multiple snapshots,RIGHT; extra finding: need last-snapshot-per-day rule
-19 months of data,20 calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial,"WRONG: 20 calendar months, and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th)"
+19 months of data,20 calendar months touched (Apr-2025 .. Nov-2026): 18 full + 2 partial,"ROUGHLY RIGHT in elapsed time (19.3 months), but the data touches 20 calendar months and BOTH ends are partial (Apr-2025 starts on the 5th; Nov-2026 ends on the 12th)"
 Nov-2026 is partial,12 days of data,"RIGHT (and so is Apr-2025, 26 days)"
 Volume rose from April 2026,hours/week: May-25..Mar-26 median 4.7 vs Apr-26..Oct-26 median 5.7; sessions/week 7.2 vs 16.7,"PARTLY: sessions/week jumped in Apr-26 (17.7) but fell back in May (6.8) and rose again from Jun-26; hours and load per week only rose from Jul-26. An earlier session burst occurred Oct-Nov 2025 (10.6, 15.2/wk) with no hours rise. Most of the extra sessions are very short rides"
 Cycling dominates,"cycling (incl. indoor): 50% of sessions, 26% of hours, 23% of load; share of sessions was ~3-26% in most months of 2025 and 57-78% from Jun-2026","PARTLY: true for session COUNT and only since Oct-2025 (and Jun-2026 onward); by hours strength leads overall, by load running leads (54%)"
